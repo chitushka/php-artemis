@@ -1,25 +1,15 @@
-# php-artemis
+# php-artemis 0.2.0
 
-Нативное расширение PHP для Apache ArtemisMQ по AMQP 1.0, написанное на C99.
-Предоставляет классы `Artemis\Connection`, `Session`, `Sender`, `Receiver`, `Message`,
-а также исключения `Artemis\Exception` и `Artemis\TimeoutException`.
-Исходники, комментарии и документация записаны в UTF-8 без BOM.
+Нативное синхронное расширение PHP для Apache ArtemisMQ по AMQP 1.0.
+Реализация — C99; все исходники, комментарии и документация — UTF-8 без BOM.
+Полные сигнатуры и русский справочник методов: [artemis.stub.php](artemis.stub.php).
+Stub предназначен для IDE; не подключайте его вместе с расширением.
 
-## Зависимости
+## Сборка
 
-- PHP 7.4 либо 8.0–8.5; заголовки, phpize и php-config именно собираемой версии.
-- Apache Qpid Proton C **0.37+**, библиотеки core и proactor с поддержкой SASL.
-- Unix: компилятор C99, make, autoconf, pkg-config.
-- Windows: PHP SDK, совместимый с выбранной сборкой PHP компилятор MSVC
-  с поддержкой `/std:c11` и `/utf-8`,
-  библиотеки и DLL Proton соответствующей архитектуры.
-
-Официальная документация: [Proton C API](https://qpid.apache.org/releases/qpid-proton-0.38.0/proton/c/api/index.html),
-[Docker ArtemisMQ](https://artemis.apache.org/components/artemis/documentation/latest/docker.html).
-
-## Unix
-
-Для Debian bookworm/trixie:
+Нужны PHP 7.4 либо 8.0–8.5 с соответствующими заголовками, phpize/php-config,
+Qpid Proton C **0.37+** (core, proactor, SASL и TLS), компилятор C99, make,
+autoconf и pkg-config. Для Debian bookworm:
 
 ```sh
 apt-get install build-essential autoconf pkg-config libqpid-proton11-dev
@@ -29,135 +19,233 @@ make -j2
 make install
 ```
 
-Добавьте `extension=artemis.so` в php.ini нужного CLI/FPM и перезапустите FPM.
-Проверка: `php --ri artemis`. Расширение всегда собирается с
-`-std=c99 -Wall -Wextra -Werror`. Для Proton в нестандартном каталоге задайте
-`PKG_CONFIG_PATH=/prefix/lib/pkgconfig` и путь загрузки shared libraries.
-Старый пакет Proton 0.22 в Debian bullseye не подходит; Dockerfile собирает Proton 0.40
-из официального архива с проверкой SHA-512.
+Добавьте `extension=artemis.so` в php.ini CLI/FPM. Проверка: `php --ri artemis`.
+Флаги: `-std=c99 -Wall -Wextra -Werror`. Нестандартный каталог Proton задаётся через
+PKG_CONFIG_PATH и путь загрузчика библиотек. Proton 0.22 из bullseye не подходит.
+Docker проверяет Proton 0.37.0 и отдельно 0.40.0 с закреплённым SHA-512 архива.
 
-## Windows
-
-1. Подготовьте PHP SDK и исходники той же версии PHP; должны совпадать x64/x86,
-   ZTS/NTS, debug/release и ABI компилятора.
-2. Соберите Qpid Proton C 0.37+ через CMake с proactor и SASL. Поместите
-   `proton/*.h` в `C:\proton\include`, а `qpid-proton-core.lib` и
-   `qpid-proton-proactor.lib` в `C:\proton\lib`.
-3. Скопируйте расширение в `ext\artemis` дерева PHP и выполните из оболочки SDK:
+Windows: нужны [PHP SDK](https://github.com/php/php-sdk-binary-tools), современный
+MSVC с `/std:c11`, Windows SDK, CMake, Python и Proton той же архитектуры.
+Должны совпадать заголовки, PHP DLL, ZTS/NTS и debug/release. Для PEM-сертификатов
+собирайте Proton с OpenSSL. Установите заголовки в `C:\proton\include`, библиотеки
+qpid-proton-core.lib и qpid-proton-proactor.lib — в `C:\proton\lib`, скопируйте
+расширение в ext\artemis дерева PHP и выполните в оболочке SDK:
 
 ```bat
 buildconf
-configure --enable-cli --with-artemis=shared,C:\proton
+configure --disable-all --enable-cli --with-artemis=shared,C:\proton
 nmake
 ```
 
-Для внешнего расширения PHP SDK также позволяет применять `--add-modules-dir`.
-Выбирайте shared-сборку расширения в конфигурации SDK; `--with-artemis` — основной
-флаг данного модуля. Поместите `php_artemis.dll` в каталог расширений,
-DLL Proton и их зависимости — в доступный загрузчику каталог; добавьте
-`extension=php_artemis.dll` в php.ini. Используется `/utf-8 /W4 /WX` и C99-совместимое
-подмножество режима C11 MSVC. Фактическая проверка Windows требует отдельного SDK;
-Linux Docker её не заменяет.
+Добавьте `extension=php_artemis.dll` в php.ini, DLL Proton и зависимостей — в путь
+загрузчика. Применяются `/utf-8 /W4 /WX /std:c11`, код использует подмножество C99.
+[Настройка SDK](https://wiki.php.net/internals/windows/stepbystepbuild_sdk_2).
+Фактические результаты платформенных проверок приведены в [PLAN.md](PLAN.md).
 
-## Пример
+Для проверенной сборки Proton 0.40.0 с OpenSSL/IOCP используйте сценарий ниже
+из оболочки PHP SDK. Нужны архив `qpid-proton-0.40.0.tar.gz`, Python 3.9+,
+CMake в PATH и каталог зависимостей SDK с include/lib для OpenSSL:
+
+```powershell
+./scripts/build-proton-windows.ps1 -Archive C:\downloads\qpid-proton-0.40.0.tar.gz `
+    -DepsRoot C:\php-sdk\deps -PythonExecutable C:\Python313\python.exe `
+    -WorkRoot C:\build\artemis-proton
+```
+
+Сценарий проверяет закреплённый SHA-512, распаковывает исходники, применяет
+[исправления Proton для Windows](scripts/patch-proton-windows.ps1) и устанавливает
+библиотеки в `C:\build\artemis-proton\proton`. Исправляются сигнатура callback
+InitOnce и порядок завершения IOCP относительно освобождения блокировок.
+Без этих исправлений результаты Windows-проверки ниже не воспроизводятся.
+config.w32 отклоняет заголовки Proton старше 0.37.
+
+Для сборки и PHPT всей Windows-матрицы задайте ARTEMIS_HOST/PORT/USER/PASSWORD
+для доступного тестового брокера и запустите:
+
+```powershell
+./scripts/test-windows.ps1 -SdkRoot C:\php-sdk `
+    -SourceRoot C:\src\php -ProtonRoot C:\build\artemis-proton\proton `
+    -DepsRoot C:\php-sdk\deps
+```
+
+SourceRoot должен содержать отдельные деревья `php-7.4.33`, `php-8.0.30`,
+`php-8.1.34`, `php-8.2.34`, `php-8.3.36`, `php-8.4.26`, `php-8.5.12`.
+Для одной версии передайте `-Versions 8.5`. Сценарий использует cl/nmake,
+собирает C-партнёра и TLS-сертификаты; sh/openssl доступны в окружении SDK.
+Журналы и хеши сохраняются в `.codex/results/windows`.
+
+## Подключение и подтверждение после обработки
 
 ```php
 <?php
-$connection = new Artemis\Connection(5000);
-$connection->open('localhost', 5672, 'artemis', 'artemis');
-$session = $connection->createSession();
-$receiver = $session->createReceiver('example');
-$sender = $session->createSender('example');
-
-$message = (new Artemis\Message("Привет\0AMQP"))
+$options = new Artemis\ConnectionOptions([
+    'tls' => true,
+    'caFile' => '/etc/ssl/artemis-ca.pem',
+    'peerName' => 'mq.example.net',
+    'prefetch' => 16,
+    'maxUnsettled' => 32,
+]);
+$c = new Artemis\Connection(5000, $options);
+$c->open('mq.example.net', 5671, 'application', getenv('MQ_PASSWORD'));
+$s = $c->createSession();
+$r = $s->createReceiver('orders');
+$w = $s->createSender('orders');
+$m = (new Artemis\Message("Привет\0AMQP"))
     ->setProperties(['source' => 'php', 'attempt' => 1])
     ->setHeaders(['durable' => true, 'priority' => 4, 'ttl' => 60000])
-    ->setSubject('пример')
-    ->setContentType('application/octet-stream')
-    ->setMessageId('request-1');
-
+    ->setMessageIdValue(new Artemis\AmqpValue('uuid', '00112233-4455-6677-8899-aabbccddeeff'));
 try {
-    $sender->send($message);
-    $reply = $receiver->receive(3000);
-    if ($reply !== null) {
-        var_dump($reply->getBody(), $reply->getProperties(), $reply->getHeaders());
+    $w->send($m);
+    $d = $r->receiveDelivery(3000);
+    if ($d !== null) {
+        processOrder($d->getMessage());
+        $d->accept();
     }
-} catch (Artemis\Exception $error) {
-    echo $error->getMessage(), PHP_EOL;
 } finally {
-    $connection->close();
+    $c->close();
 }
 ```
 
-Полные сигнатуры и русские PHPDoc для каждого метода: [artemis.stub.php](artemis.stub.php).
-Stub предназначен для IDE и генерации справочника; загружать его при включённом модуле нельзя.
+processOrder — функция приложения. `release()` возвращает доставку для повторной
+обработки, `reject()` отклоняет согласно политике брокера. Повтор того же settlement
+идемпотентен, изменение исхода вызывает исключение. Деструктор неподтверждённой
+Delivery выполняет release, если транспорт существует. После закрытия родителя
+settlement запрещён, getMessage остаётся доступен. Дочерние объекты удерживают родителей.
 
-## Семантика и ограничения
+`receive()` сохраняет автоматический режим: Message или null при таймауте,
+подтверждение **до бизнес-обработки**. Неподдерживаемые тела, свойства и annotations
+отклоняются до ACCEPTED. Для map/list и контроля подтверждения нужен receiveDelivery.
+Подтверждения отправляются при следующем проходе сетевого цикла: вызывайте poll
+либо завершайте соединение явным close. Возможна повторная доставка;
+exactly-once бизнес-операций не обещается.
 
-- Синхронные операции; один proactor на соединение. Фонового цикла событий нет.
-  Серверные события и heartbeat обрабатываются во время сетевых операций.
-  Не оставляйте активное соединение без операций надолго; локальный idle timeout — 30 секунд.
-- `Connection` одноразовый, включая неудавшуюся сетевую попытку. Для переподключения
-  создайте новый объект. `close()` идемпотентен. Деструктор освобождает ресурсы без ожидания.
-  Сессии и каналы удерживают родителей; закрытие родителя запрещает работу потомков.
-- Отправка ждёт `ACCEPTED`. При ошибке/таймауте отправки соединение закрывается;
-  результат доставки при таймауте неизвестен. Автоматических повторов нет.
-- `receive()` возвращает `null` при таймауте; получатель сохраняет частично принятые
-  байты для следующего вызова. Принятые сообщения подтверждаются после декодирования,
-  до передачи приложению; ручных ack/nack и транзакций нет.
-  Подтверждения и закрытия каналов передаются при следующем проходе сетевого цикла.
-  Завершайте работу через `Connection::close()`: немедленное уничтожение соединения
-  может прервать передачу последнего подтверждения и привести к повторной доставке.
-- Тело — бинарная строка AMQP DATA либо строковое AMQP VALUE при чтении.
-  Карты, последовательности и многосекционные тела не поддерживаются. Максимальный
-  размер кодированного сообщения — 16 МиБ. Application-properties имеют непустые
-  строковые ключи и значения string/int/float/bool/null; вложенные массивы запрещены.
-  Значения AMQP integer вне диапазона PHP int отклоняются исключением.
-- Стандартные свойства: subject, content-type, строковые message-id/correlation-id.
-  Заголовки: durable, priority, ttl. TTL при чтении может быть уменьшен брокером.
-  Сериализация, клонирование и наследование нативных классов запрещены.
-- Подключение TCP, SASL PLAIN/ANONYMOUS. TLS, WebSocket, failover и persistent connections
-  пока не реализованы. PLAIN передаёт пароль по незашифрованному TCP; используйте доверенную
-  сеть или внешний TLS-туннель. Адреса очередей и права доступа настраиваются в ArtemisMQ.
-- `isOpen()` проверяет локальное состояние; обрыв сети обнаруживается следующей операцией.
-  DNS-разрешение зависит от системного resolver и может иметь собственный предел ожидания.
+## Настройки и миграция с 0.1
 
-## Тестирование без локального PHP
+Конструктор: `Connection(int $timeoutMs = 5000, ?ConnectionOptions $options = null)`.
+Таймаут операции — 1–2147483647 мс. Настройки копируются; неизвестные имена и
+неверные типы отклоняются.
 
-Docker Compose запускает отдельный брокер с обязательной аутентификацией, без публикации
-портов на хост. Образ брокера зафиксирован: `apache/activemq-artemis:2.44.0-alpine`.
+| Настройка | По умолчанию | Назначение / диапазон |
+| --- | --- | --- |
+| tls | false | TLS с обязательной проверкой CA и имени |
+| caFile | системный CA | Доверенные CA |
+| peerName | host из open | Проверяемое имя сервера |
+| certFile, keyFile, keyPassword | не заданы | Клиентский сертификат/ключ mTLS |
+| allowInsecureAuth | false | Явно разрешить PLAIN по открытому TCP |
+| idleTimeoutMs | 30000 | AMQP idle timeout, 0 отключает локальное ограничение |
+| maxMessageBytes | 16777216 | Размер кодированного сообщения, 1–16 МиБ |
+| maxProperties | 1024 | Лимит получаемых application-properties, 1–16384 |
+| prefetch | 1 | Кредит, 1–16384, ограничен свободным maxUnsettled |
+| maxUnsettled | 128 | Неподтверждённые доставки / окно отправки, 1–16384 |
+| maxBufferedBytes | 33554432 | Буферы активного sendBatch, 1–64 МиБ |
+| routingType | queue | Capability queue (ANYCAST) или topic (MULTICAST) |
+
+Параметры сертификатов и peerName требуют tls=true; certFile/keyFile задаются вместе.
+Обход проверки CA/имени не предусмотрен. Без логина используется ANONYMOUS.
+**Изменение 0.2:** PLAIN без TLS теперь отклоняется. Для изолированной тестовой сети:
+
+```php
+$c = new Artemis\Connection(5000, new Artemis\ConnectionOptions(['allowInsecureAuth' => true]));
+$c->open('broker', 5672, 'artemis', 'artemis');
+```
+
+Рабочие подключения переводите на TLS. По умолчанию запрашивается queue capability;
+для topic выбирайте настройку явно. Долговечность адресов/очередей задаётся в брокере.
+
+## Отправка и ошибки
+
+send ждёт ACCEPTED; промежуточный RECEIVED не завершает отправку.
+REJECTED/RELEASED/MODIFIED вызывают DeliveryException, сохраняя исправное соединение.
+Таймаут кредита до начала передачи также сохраняет соединение. Если передача
+началась, а окончательный исход неизвестен, соединение становится непригодным.
+Retry отсутствует: другая сторона могла уже обработать сообщение.
+
+`sendBatch(array $messages)` принимает до 1024 Message и возвращает результаты в
+порядке входа: `['outcome' => 'accepted', 'conditionName' => null]`. Исходы:
+accepted/rejected/released/modified/unknown/not_sent. Локальная ошибка кодирования
+или размера: not_sent и local:invalid-message. При разрыве/таймауте исключение
+содержит частичные results. Повтор требует собственной политики идемпотентности.
+
+Общий предок Artemis\Exception: ConnectionException, LinkException, DeliveryException,
+TimeoutException. Сетевые исключения содержат phase, conditionName, remoteDescription,
+outcome (числовой AMQP descriptor: ACCEPTED=0x24, REJECTED=0x25, RELEASED=0x26,
+MODIFIED=0x27; 0 — не определён), outcomeUnknown и results для пакета.
+Локальная валидация может оставлять дополнительные поля значениями по умолчанию.
+Ошибка отдельного endpoint не уничтожает остальные. Явный close сообщает таймаут
+исключением и освобождает транспорт; деструктор не ждёт и не бросает исключений.
+
+## Сообщения и типы
+
+- Message/setBody/getBody работают с точными байтами DATA либо строковым VALUE.
+  setBodyValue/getBodyValue — scalar, PHP list или map со строковыми ключами;
+  пустой PHP-массив кодируется как list.
+- AmqpValue поддерживает ulong (десятичная строка вплоть до 18446744073709551615),
+  uuid (канонический текст), binary (любые байты), string (UTF-8).
+  set/getMessageIdValue и set/getCorrelationIdValue сохраняют эти типы без потерь.
+  Прежние строковые методы сохранены и отклоняют идентификатор другого типа.
+- PHP string в значениях — UTF-8; произвольные байты задаются AmqpValue('binary', $bytes).
+  Бинарное тело setBody не проверяется как UTF-8. Вмещающиеся в PHP int числа читаются
+  как int, больший ulong — AmqpValue. Малые ulong обычных свойств/тела могут читаться
+  как int: ширина числового wire-типа не сохраняется. Типизированные ID сохраняют ulong.
+- set/getProperties — строковые ключи, скаляры/AmqpValue, без вложенных массивов;
+  установка ограничена 1024 свойствами. Заголовки: durable, priority, ttl.
+  Стандартные свойства: subject, contentType, address, replyTo, идентификаторы.
+- set/getAnnotations — message-annotations с ASCII symbol ключами и вложенными
+  значениями. getDeliveryCount/isRedelivered используют заголовок брокера.
+- toEncoded / Message::fromEncoded дают полный AMQP wire-формат. До Proton decode
+  проверяются границы, UTF-8, глубина ≤16, сложность ≤4096 узлов, размер ≤16 МиБ.
+  AMQP arrays и многосекционные тела не поддерживаются; decimal/timestamp/char
+  не представлены в PHP. Ручной режим позволяет исследовать wire и решить судьбу
+  сообщения без автоматического ACCEPTED.
+
+## Сетевой цикл и ограничения
+
+Один proactor на соединение, без скрытого потока, обращающегося к Zend.
+`poll(int $timeoutMs = 0): bool` обслуживает события/heartbeat; ноль — ограниченный
+неблокирующий проход, true означает активность. Между длительными операциями приложения
+вызывайте poll чаще согласованного idle timeout. isOpen показывает локальное состояние;
+poll/следующая операция обнаруживает обрыв. DNS зависит от системного resolver.
+
+Connection одноразовый после сетевой попытки; для восстановления создайте новый.
+Клонирование, сериализация и наследование запрещены. В PHP 8.2+ запрещены динамические
+свойства. Persistent connections, failover, транзакции, WebSocket и event loop — задачи Д8.
+
+## Проверки без локального PHP
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -DebugBuild
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -Versions 8.3 -DebugBuild -Valgrind
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -Versions 8.5 -DebugBuild -Zts
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -Versions 8.3 -DebugBuild -Sanitizers address,undefined
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -Versions 8.5 -DebugBuild -Valgrind
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -Versions 8.5 -DebugBuild -ProtonVersion 0.40.0
 ```
 
-Скрипт независимо собирает PHP 7.4–8.5 и модуль с заголовками выбранной версии,
-проверяет код возврата PHPT и сохраняет журналы UTF-8 в `.codex/results`.
-Debug-вариант собирает сам PHP с `--enable-debug`, затем модуль его собственным phpize.
-Для использования конкретного официального образа с исходниками задайте, например,
-`-Versions 8.1 -PhpImage php:8.1.34-fpm-bookworm -DebugBuild`. Вариант CLI/FPM/ZTS
-исходного образа не меняет настройки нового debug PHP; скрипт проверяет его версию
-перед запуском PHPT. `PhpImage` применяется только вместе с одной версией.
-Valgrind запускается с `USE_ZEND_ALLOC=0`; обычная debug-проверка использует Zend MM.
-После работы удаляются только контейнеры, сеть и тома собственного Compose-проекта.
-Для одного прогона в любой ОС:
+После сборки release-образа PHP 8.5 настоящий Artemis TLS/mTLS проверяется
+командой `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-tls-broker.ps1`.
+Она создаёт отдельную сеть и тестовые сертификаты, проверяет обмен и отрицательные
+подключения, затем удаляет тестовый брокер. Счётчики этой проверки отделены от PHPT.
 
-```sh
-docker compose -p php-artemis up -d --wait broker
-docker compose -p php-artemis build test
-docker compose -p php-artemis run --rm test
-docker compose -p php-artemis down -v
-```
+PHP и брокер Artemis 2.44.0 закреплены digest. Каждая конфигурация PHP собирается
+независимо; проверяются PHP_DEBUG/PHP_ZTS, source/artifact SHA-256, версия Proton,
+загруженные библиотеки и соответствие stub/native API. Полная release/debug-матрица
+и проверки памяти: `.github/workflows/verify.yml`. FAIL/WARN/LEAK, неожиданный SKIP
+и неполный отчёт останавливают проверку. Артефакты: `.codex/results/upgrade`.
 
-В установленном Unix-окружении: `NO_INTERACTION=1 REPORT_EXIT_STATUS=1 make test`.
-Интеграционные PHPT требуют переменных `ARTEMIS_HOST`, `ARTEMIS_PORT`,
-`ARTEMIS_USER`, `ARTEMIS_PASSWORD`; без хоста они отмечаются как SKIP.
-Тест учётных данных предполагает, что анонимный вход запрещён.
+Для одного прогона: `docker compose -p php-artemis up -d --wait broker`,
+`docker compose -p php-artemis run --build --rm test`, затем
+`docker compose -p php-artemis down -v`. Порты брокера не публикуются.
+Готовность проверяется TCP и реальным AMQP-подключением с аутентификацией.
+В собранном Unix-окружении запустите scripts/run-tests.sh с SOURCE_DIR, PHP_BIN,
+ARTEMIS_EXTENSION, PHP_TEST_RUNNER и переменными ARTEMIS_HOST/PORT/USER/PASSWORD.
+Офлайн-режим разрешается явно через ARTEMIS_TEST_OFFLINE=1.
+Управляемый C-партнёр проверяет протокольные ошибки, TLS/mTLS и независимый обмен типами.
+scripts/fuzz.sh запускает 100000 детерминированных мутаций под ASan/UBSan.
+Проверка UTF-8: scripts/check-encoding.ps1.
 
-Проверено 2026-11-25: debug-матрица PHP 7.4–8.5 — **100 PASS, 5 ожидаемых SKIP,
-0 FAIL**. Valgrind на PHP 7.4/8.3 не выявил ошибок и утечек; UBSan на PHP 8.3
-не выявил неопределённого поведения в проверенных сценариях. Точные версии и
-результаты приведены в [PLAN.md](PLAN.md), журналы сохранены в `.codex/results`.
-Фактическая Windows-сборка не проверена.
+Модули: artemis.c — регистрация; src/artemis_objects.c — владение/GC;
+artemis_transport.c — proactor; artemis_bindings.c — транспортный PHP API;
+artemis_message.c — кодек; artemis_values.c — типы/опции/совместимость;
+artemis_wire.c — независимая C99-проверка wire.
+Результаты: [PLAN.md](PLAN.md), [матрица и границы проверки](TESTING.md),
+[измерения](benchmarks/README.md).

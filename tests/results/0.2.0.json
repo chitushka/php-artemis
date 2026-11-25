@@ -1,0 +1,520 @@
+{
+    "generatedAt": "2026-11-25T20:14:23+00:00",
+    "sourceSha256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+    "uniquePhptScenarios": 29,
+    "configurations": 28,
+    "totals": {
+        "tests": 812,
+        "passed": 790,
+        "skipped": 22,
+        "failed": 0,
+        "warned": 0,
+        "leaked": 0
+    },
+    "records": [
+        {
+            "path": "windows/php-7.4.33-Release",
+            "metadata": {
+                "PHP_VERSION": "7.4.33",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.40.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "46e908a3e831e193a1c4cc6c3078923037a420f9703efb4c8ea32ed03837c27b"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "windows/php-8.0.30-Release",
+            "metadata": {
+                "PHP_VERSION": "8.0.30",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.40.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "ae1832e40e590e383e61fe6597a3c97b90dd7d0ba01a2857b61636067ebc0299"
+            },
+            "tests": 29,
+            "passed": 29,
+            "skipped": 0,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "windows/php-8.1.34-Release",
+            "metadata": {
+                "PHP_VERSION": "8.1.34",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.40.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "eaf8c429c3f6e64054a7df103970c47f5b8f9ad22e9b78da9e59070a72854806"
+            },
+            "tests": 29,
+            "passed": 29,
+            "skipped": 0,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "windows/php-8.2.34-Release",
+            "metadata": {
+                "PHP_VERSION": "8.2.34",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.40.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "5f4c2d82fe48896ceae6e1da701003642e05e40e1206b5cb5210841aefa55465"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "windows/php-8.3.36-Release",
+            "metadata": {
+                "PHP_VERSION": "8.3.36",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.40.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "4d02c405dacdba42a68dbacf7f2daff760903baf3ca03df4e5e5f50878e5db76"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "windows/php-8.4.26-Release",
+            "metadata": {
+                "PHP_VERSION": "8.4.26",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.40.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "f244bb8519b2c5ce1c705f8ee91ddf7cc516381e3aa727fbb705e4b95c8047fe"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "windows/php-8.5.12-Release",
+            "metadata": {
+                "PHP_VERSION": "8.5.12",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.40.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "fcea068b8a6ac75b71bfe10bcfc77611674dcb9f7c9324ac687cc90fe847d655"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T221913-13064/7.4-debug-system",
+            "metadata": {
+                "PHP_VERSION": "7.4.33",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "928079f2c907f266ae861f14a99f3cbf1aadc6e78c48d1bca657c06d8ed5ac17"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T221913-13064/8.0-debug-system",
+            "metadata": {
+                "PHP_VERSION": "8.0.30",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "46a757c51f275b63e51fd6d837e5cce43cd77c525abe5ebd2293ca5639068f45"
+            },
+            "tests": 29,
+            "passed": 29,
+            "skipped": 0,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T221913-13064/8.1-debug-system",
+            "metadata": {
+                "PHP_VERSION": "8.1.34",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "9541406ffc646c93fdafbbf04af8be029c5c6fe59b6428c80347044659959755"
+            },
+            "tests": 29,
+            "passed": 29,
+            "skipped": 0,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T221913-13064/8.2-debug-system",
+            "metadata": {
+                "PHP_VERSION": "8.2.34",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "a27ea390d0292f323f07897ad82539bc646bb27653facf8610207187408d8ca6"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T221913-13064/8.3-debug-system",
+            "metadata": {
+                "PHP_VERSION": "8.3.36",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "b80e783f5c7242c0a3db0380629eca71a159857af4f2c639b2c9bc7b1409520a"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T221913-13064/8.4-debug-system",
+            "metadata": {
+                "PHP_VERSION": "8.4.26",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "8af85a22b10cf3e4152ceb02a4b34aa19d5a739032a5ac2a38a3085edac6d29e"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T221913-13064/8.5-debug-system",
+            "metadata": {
+                "PHP_VERSION": "8.5.12",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "da4fa96206dba6df2916abe9e178587aa7691fd60b0cb9c22b243e17f3bdeb8b"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T222342-13064/7.4-release-system",
+            "metadata": {
+                "PHP_VERSION": "7.4.33",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "8bbd0698ee678653b5ff5f2c9b80dd162cc55885335e272aaf2f8acfc8117a92"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T222342-13064/8.0-release-system",
+            "metadata": {
+                "PHP_VERSION": "8.0.30",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "4c2b1b5c2a4ad0c988a607a8f268fa9c07fa0fcee0bf871a07a3d0cbb4d0aaf9"
+            },
+            "tests": 29,
+            "passed": 29,
+            "skipped": 0,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T222342-13064/8.1-release-system",
+            "metadata": {
+                "PHP_VERSION": "8.1.34",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "a4279af5e239f2773b481e45e1280d1a95c4d49fb466507a4c40a75ba60f7b44"
+            },
+            "tests": 29,
+            "passed": 29,
+            "skipped": 0,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T222342-13064/8.2-release-system",
+            "metadata": {
+                "PHP_VERSION": "8.2.34",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "c66bc2dfd1fb54a2514c80b2df799387e20540aa505ef823ae0fb4bacc43c994"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T222342-13064/8.3-release-system",
+            "metadata": {
+                "PHP_VERSION": "8.3.36",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "749a49db2c058827fd8caf2000c7a100cdaed3866106fb0b7aefc1d1022aa554"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T222342-13064/8.4-release-system",
+            "metadata": {
+                "PHP_VERSION": "8.4.26",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "c4df5290cd444dbd319f5cd46d7278792aaadd830f25f8182d2f3691db2fea4d"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T222342-13064/8.5-release-system",
+            "metadata": {
+                "PHP_VERSION": "8.5.12",
+                "PHP_DEBUG": "0",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "01b0cfacc54cff4e8a960e3d0dd77670570428a0c4aae14cc206caffc2aca426"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T223248-13064/7.4-debug-zts-system",
+            "metadata": {
+                "PHP_VERSION": "7.4.33",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "1",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "e615232257f7bf2d21c27b733a13e95c5f7f1ebc04b63fb5f0e27276a212880c"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T223422-13064/8.5-debug-zts-system",
+            "metadata": {
+                "PHP_VERSION": "8.5.12",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "1",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "e52c09d4914bada2d2f2519f843a8a53fe82b6a7b58c775b32070ee1a0ce9140"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T225357-6340/8.3-debug-sanitizer-system",
+            "metadata": {
+                "PHP_VERSION": "8.3.36",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "464d6e23c393d8789bcd424acbbb5c137aa5cab2bb8c92d0c646271d6641a406"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T230047-13220/8.3-debug-sanitizer-system",
+            "metadata": {
+                "PHP_VERSION": "8.3.36",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "0d77ec35b16b15543c32be2f456ef16e1f6015412279710561b4914feff20e10"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T230306-13220/7.4-debug-valgrind-system",
+            "metadata": {
+                "PHP_VERSION": "7.4.33",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "6953d855790b52721b82ab3673df67ee9d92d4e1c9bc0d0cc35b601ebe57d8de"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T230306-13220/8.5-debug-valgrind-system",
+            "metadata": {
+                "PHP_VERSION": "8.5.12",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.37.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "55736750253017219c643cb74e377f7e74b79b57fb6daa67d2688dcf1fddaa76"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        },
+        {
+            "path": "upgrade/20261125T230731-13220/8.5-debug-0.40.0",
+            "metadata": {
+                "PHP_VERSION": "8.5.12",
+                "PHP_DEBUG": "1",
+                "PHP_ZTS": "0",
+                "ARTEMIS_VERSION": "0.2.0",
+                "PROTON_VERSION": "0.40.0",
+                "SOURCE_SHA256": "298f19426aac3a7ccea885091171b3c9cdebb6e78b64e2282c90a1db2458fd18",
+                "ARTIFACT_SHA256": "fe1c99947a267285cc9b1ee7fe76143a74bcba019bfa8d5d1bedb96af21a46ad"
+            },
+            "tests": 29,
+            "passed": 28,
+            "skipped": 1,
+            "failed": 0,
+            "warned": 0,
+            "leaked": 0
+        }
+    ]
+}

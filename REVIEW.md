@@ -1,6 +1,33 @@
 # Анализ php-artemis и направления доработки
 
-Дата: 2026-11-25. Версия расширения: 0.1.0.
+Дата исходного анализа: 2026-11-25. Анализируемая версия: 0.1.0.
+
+## Статус после доработки 0.2.0
+
+Замечания ниже сохраняются как снимок исходной версии. Текущее состояние:
+
+| Замечание | Выполнено в 0.2.0 | Проверка |
+| --- | --- | --- |
+| R01 | RECEIVED отделён от окончательных outcomes | PHPT 200 |
+| R02 | Ошибки endpoint изолированы; кредит восстанавливается после abort | PHPT 201/202 |
+| R03 | Delivery и ручные accept/reject/release после обработки | PHPT 109/205 |
+| R04 | TLS, CA, имя, mTLS; PLAIN по TCP требует разрешения | PHPT 007/204, отдельный настоящий TLS-брокер |
+| R05 | poll/heartbeat, idle timeout, явная ошибка close | PHPT 203/205, failure-timing.php |
+| R06 | Linux release/debug всех семи веток, настоящий ZTS на границах, Windows NTS всех веток, sanitizers/fuzz/Valgrind | TESTING.md |
+| R07 | Иерархия исключений, phase/condition/outcome/outcomeUnknown, результаты batch | PHPT 203/206 |
+| R08 | Геометрический рост, освобождение больших буферов, лимиты, prefetch, sendBatch | PHPT 107/205/206, buffer-limits.php, benchmarks |
+| R09 | Lossless ID, binary/UTF-8, map/list, annotations, delivery-count и адреса | PHPT 008/110/207/208 |
+| R10 | Разделены C-модули и состояния; Reflection API; текущая готовность брокера; закреплены зависимости; CI и отчёты | scripts/, src/, .github/workflows/ |
+
+Точные результаты и границы подтверждённой поддержки: [TESTING.md](TESTING.md).
+Windows debug/ZTS и ZTS промежуточных веток PHP не проверялись. Многосекционные
+тела и AMQP arrays явно не поддерживаются. Системный Proton в sanitizer-прогонах
+не инструментировался отдельно. CI-файлы подготовлены; локальные прогоны не
+обозначаются как выполненные GitHub Actions.
+
+Сравнение производительности: [benchmarks/README.md](benchmarks/README.md).
+Д8 (failover, транзакции, WebSocket, persistent connections) остаётся отдельным
+проектом, как предусмотрено исходным планом.
 
 ## Основание и границы анализа
 

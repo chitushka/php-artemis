@@ -1,0 +1,31 @@
+name: Windows SDK
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: [self-hosted, Windows, X64, php-artemis-sdk]
+    timeout-minutes: 90
+    env:
+      ARTEMIS_HOST: ${{ vars.ARTEMIS_TEST_HOST }}
+      ARTEMIS_PORT: ${{ vars.ARTEMIS_TEST_PORT }}
+      ARTEMIS_USER: ${{ secrets.ARTEMIS_TEST_USER }}
+      ARTEMIS_PASSWORD: ${{ secrets.ARTEMIS_TEST_PASSWORD }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          clean: false
+      - shell: powershell
+        env:
+          SDK_ROOT: ${{ vars.ARTEMIS_SDK_ROOT }}
+          SOURCE_ROOT: ${{ vars.ARTEMIS_PHP_SOURCE_ROOT }}
+          PROTON_ROOT: ${{ vars.ARTEMIS_PROTON_ROOT }}
+          DEPS_ROOT: ${{ vars.ARTEMIS_DEPS_ROOT }}
+        run: |
+          ./scripts/test-windows.ps1 -SdkRoot $env:SDK_ROOT -SourceRoot $env:SOURCE_ROOT -ProtonRoot $env:PROTON_ROOT -DepsRoot $env:DEPS_ROOT
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: windows-msvc
+          path: .codex/results/windows/
+          include-hidden-files: true

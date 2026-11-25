@@ -1,0 +1,31 @@
+<?php
+$host = getenv('ARTEMIS_HOST') ?: 'broker';
+$directory = getenv('ARTEMIS_TLS_FIXTURES');
+$base = ['tls' => true, 'caFile' => "$directory/ca.crt", 'peerName' => 'localhost'];
+foreach ([5671 => $base, 5673 => $base + ['certFile' => "$directory/client.crt", 'keyFile' => "$directory/client.key"]] as $port => $settings) {
+    $connection = new Artemis\Connection(5000, new Artemis\ConnectionOptions($settings));
+    $connection->open($host, $port, 'artemis', 'artemis');
+    $session = $connection->createSession();
+    $address = 'tls-roundtrip-' . bin2hex(random_bytes(10));
+    $receiver = $session->createReceiver($address);
+    $sender = $session->createSender($address);
+    $sender->send((new Artemis\Message("TLS\0AMQP"))->setProperties(['port' => $port]));
+    $delivery = $receiver->receiveDelivery();
+    if ($delivery === null || $delivery->getMessage()->getBody() !== "TLS\0AMQP" ||
+        $delivery->getMessage()->getProperties() !== ['port' => $port]) throw new RuntimeException('TLS round-trip повреждён');
+    $delivery->accept();
+    $connection->poll(20);
+    if ($receiver->receive(20) !== null) throw new RuntimeException('Подтверждённая доставка повторилась');
+    $connection->close();
+}
+foreach ([[5671, array_merge($base, ['peerName' => 'wrong.test'])],
+    [5671, array_merge($base, ['caFile' => "$directory/other.crt"])], [5673, $base]] as $case) {
+    $connection = new Artemis\Connection(3000, new Artemis\ConnectionOptions($case[1]));
+    try {
+        $connection->open($host, $case[0], 'artemis', 'artemis');
+        throw new RuntimeException('Недоверенное TLS-подключение разрешено');
+    } catch (Artemis\ConnectionException $expected) {
+        if ($connection->isOpen()) throw new RuntimeException('Ошибочное соединение осталось открытым');
+    }
+}
+echo "Artemis TLS/mTLS: 2 round-trips, 3 rejected connections; passed\n";

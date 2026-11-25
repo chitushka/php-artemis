@@ -15,6 +15,13 @@ for ($i = 0; $i < 10; $i++) {
     unset($c, $s, $w);
     gc_collect_cycles();
 }
+for ($i = 0; $i < 5; $i++) {
+    $c = connection(); $s = $c->createSession(); $addr = address();
+    $r = $s->createReceiver($addr); $w = $s->createSender($addr);
+    $w->send(new Artemis\Message('gc-delivery')); $d = $r->receiveDelivery(); $m = $d->getMessage();
+    $c->child = $d; $s->child = $d; $m->child = $d;
+    unset($c, $s, $r, $w, $d, $m); gc_collect_cycles();
+}
 echo "OK\n";
 ?>
 --EXPECT--

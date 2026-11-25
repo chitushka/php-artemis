@@ -1,0 +1,236 @@
+#ifndef ARTEMIS_CORE_H
+#define ARTEMIS_CORE_H
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#include "../php_artemis.h"
+#include "artemis_wire.h"
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable: 4244 4267)
+#endif
+#include "Zend/zend_exceptions.h"
+#include "Zend/zend_interfaces.h"
+#include "ext/standard/info.h"
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
+#include <proton/codec.h>
+#include <proton/condition.h>
+#include <proton/connection.h>
+#include <proton/delivery.h>
+#include <proton/error.h>
+#include <proton/event.h>
+#include <proton/link.h>
+#include <proton/message.h>
+#include <proton/proactor.h>
+#include <proton/sasl.h>
+#include <proton/session.h>
+#include <proton/ssl.h>
+#include <proton/terminus.h>
+#include <proton/transport.h>
+#include <proton/version.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+
+/* В Windows нужен стандартный C99 snprintf: форматтер PHP 7.4 не поддерживает все спецификаторы. */
+#if defined(PHP_WIN32) && defined(snprintf)
+#undef snprintf
+#endif
+
+#define ART_MAX_MESSAGE ((size_t) 16 * 1024 * 1024)
+
+
+
+typedef struct {
+    pn_connection_t *connection;
+    pn_proactor_t *proactor;
+    pn_ssl_domain_t *ssl_domain;
+    zend_long timeout;
+    uint64_t sequence;
+    bool used, remote_closed;
+    size_t max_unsettled, max_message, max_properties, max_buffered;
+    int prefetch;
+} art_connection_state;
+
+typedef struct {
+    pn_session_t *session;
+    pn_link_t *link;
+    char *buffer;
+    size_t length, capacity, unsettled;
+} art_endpoint_state;
+
+typedef struct {
+    pn_delivery_t *delivery;
+    bool settled;
+    uint64_t settlement;
+} art_delivery_state;
+
+enum { ART_REF_PARENT, ART_REF_ROOT, ART_REF_PAYLOAD, ART_REF_COUNT };
+
+/* Настоящий массив zval позволяет GC обходить ссылки без арифметики между членами структуры. */
+typedef struct {
+    zval refs[ART_REF_COUNT];
+    bool active, failed;
+    zend_string *error, *condition;
+    union {
+        art_connection_state *connection;
+        art_endpoint_state *endpoint;
+        art_delivery_state *delivery;
+        pn_message_t *message;
+    } as;
+    zend_object std;
+} art_object;
+
+#define ART_OBJ(zv) art_from_obj(Z_OBJ_P(zv))
+
+typedef enum { ART_OPEN, ART_SESSION, ART_LINK, ART_SEND, ART_RECEIVE, ART_CLOSE, ART_POLL, ART_BATCH } art_wait_kind;
+
+typedef struct {
+    pn_message_t *message;
+    pn_delivery_t *delivery;
+    char *buffer;
+    size_t capacity, length, offset;
+    bool advanced, done, invalid, started;
+    uint64_t outcome;
+    zend_string *condition;
+    char tag[32];
+} art_batch_item;
+
+typedef struct {
+    art_wait_kind kind;
+    art_object *object;
+    pn_delivery_t *delivery;
+    const char *bytes;
+    size_t size;
+    size_t offset;
+    bool advanced;
+    bool activity;
+    art_batch_item *items;
+    size_t count, next, completed, active, inflight_bytes;
+    bool unknown;
+    char tag[32];
+} art_wait;
+
+extern zend_class_entry *art_connection_ce, *art_session_ce, *art_sender_ce;
+extern zend_class_entry *art_receiver_ce, *art_message_ce, *art_exception_ce, *art_timeout_ce;
+extern zend_class_entry *art_connection_error_ce, *art_link_error_ce, *art_delivery_error_ce;
+extern zend_class_entry *art_options_ce, *art_delivery_ce;
+extern zend_class_entry *art_value_ce;
+extern zend_object_handlers art_handlers;
+#if PHP_VERSION_ID >= 80000
+#define ART_ARG_DEFAULT(name, type, value) ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, name, type, 0, value)
+#else
+#define ART_ARG_DEFAULT(name, type, value) ZEND_ARG_TYPE_INFO(0, name, type, 0)
+#endif
+
+
+art_object *art_from_obj(zend_object *object);
+#define ART_OBJ(zv) art_from_obj(Z_OBJ_P(zv))
+
+void art_throw(const char *text);
+void art_raise(zend_class_entry *ce, const char *text, const char *phase,
+    const char *condition, uint64_t outcome, bool unknown);
+const char *art_error_text(art_object *o);
+bool art_string(zend_string *s, bool empty);
+bool art_timeout(zend_long timeout);
+zend_object *art_create(zend_class_entry *ce);
+void art_free(zend_object *object);
+bool art_options_copy(zval *input, zval *output);
+zval *art_option(art_object *c, const char *name);
+zend_long art_option_long(art_object *c, const char *name, zend_long fallback);
+bool art_option_bool(art_object *c, const char *name);
+const char *art_option_string(art_object *c, const char *name);
+zval *art_read(zend_class_entry *ce, zval *object, const char *name, zval *rv);
+void art_write(zend_class_entry *ce, zval *object, const char *name, zval *value);
+int art_hex(unsigned char byte);
+bool art_atom_parse(zend_string *type, zend_string *value, pn_atom_t *atom);
+bool art_atom_from_value(zval *object, pn_atom_t *atom);
+bool art_atom_to_value(pn_atom_t atom, zval *output);
+bool art_tls(art_object *c, pn_transport_t *transport, const char *host);
+art_object *art_connection_of(art_object *object);
+bool art_require(art_object *object, art_object **connection);
+void art_condition(art_object *c, pn_condition_t *condition, const char *fallback);
+int art_batch_progress(art_object *c, art_wait *w);
+void art_settle_delivery(art_object *delivery, uint64_t outcome);
+int art_progress(art_object *c, art_wait *w);
+int art_pump(art_object *c, art_wait *w, zend_long timeout);
+void art_disconnect(art_object *c);
+void art_invalidate_endpoints(art_object *c);
+void art_create_link(INTERNAL_FUNCTION_PARAMETERS, bool sender);
+void art_receive(INTERNAL_FUNCTION_PARAMETERS, bool manual);
+void art_delivery_finish(INTERNAL_FUNCTION_PARAMETERS, uint64_t outcome);
+bool art_body(pn_message_t *message, zend_string *body);
+int art_put_scalar(pn_data_t *data, zval *value);
+bool art_get_scalar(pn_data_t *data, zval *value);
+bool art_automatic_message(pn_message_t *message);
+void art_set_field(INTERNAL_FUNCTION_PARAMETERS, int field);
+void art_get_field(INTERNAL_FUNCTION_PARAMETERS, int field);
+int art_put_node(pn_data_t *data, zval *value, unsigned depth, size_t *budget, bool map);
+bool art_get_node(pn_data_t *data, zval *value, unsigned depth, size_t *budget);
+void art_set_identifier(INTERNAL_FUNCTION_PARAMETERS, bool correlation);
+void art_get_identifier(INTERNAL_FUNCTION_PARAMETERS, bool correlation);
+bool art_encode(pn_message_t *message, size_t limit, char **buffer, size_t *capacity, size_t *length);
+PHP_METHOD(Artemis_Connection, __construct);
+PHP_METHOD(Artemis_Connection, open);
+PHP_METHOD(Artemis_Connection, close);
+PHP_METHOD(Artemis_Connection, isOpen);
+PHP_METHOD(Artemis_Connection, createSession);
+PHP_METHOD(Artemis_Endpoint, __construct);
+PHP_METHOD(Artemis_Endpoint, close);
+PHP_METHOD(Artemis_Session, createSender);
+PHP_METHOD(Artemis_Session, createReceiver);
+PHP_METHOD(Artemis_Sender, send);
+PHP_METHOD(Artemis_Receiver, receive);
+PHP_METHOD(Artemis_Receiver, receiveDelivery);
+PHP_METHOD(Artemis_ConnectionOptions, __construct);
+PHP_METHOD(Artemis_Connection, poll);
+PHP_METHOD(Artemis_Delivery, getMessage);
+PHP_METHOD(Artemis_Delivery, accept);
+PHP_METHOD(Artemis_Delivery, reject);
+PHP_METHOD(Artemis_Delivery, release);
+PHP_METHOD(Artemis_Sender, sendBatch);
+PHP_METHOD(Artemis_Message, __construct);
+PHP_METHOD(Artemis_Message, setBody);
+PHP_METHOD(Artemis_Message, getBody);
+PHP_METHOD(Artemis_Message, setProperties);
+PHP_METHOD(Artemis_Message, getProperties);
+PHP_METHOD(Artemis_Message, setHeaders);
+PHP_METHOD(Artemis_Message, getHeaders);
+PHP_METHOD(Artemis_Message, setSubject);
+PHP_METHOD(Artemis_Message, getSubject);
+PHP_METHOD(Artemis_Message, setContentType);
+PHP_METHOD(Artemis_Message, getContentType);
+PHP_METHOD(Artemis_Message, setMessageId);
+PHP_METHOD(Artemis_Message, getMessageId);
+PHP_METHOD(Artemis_Message, setCorrelationId);
+PHP_METHOD(Artemis_Message, getCorrelationId);
+PHP_METHOD(Artemis_AmqpValue, __construct);
+PHP_METHOD(Artemis_AmqpValue, getType);
+PHP_METHOD(Artemis_AmqpValue, getValue);
+PHP_METHOD(Artemis_Message, setMessageIdValue);
+PHP_METHOD(Artemis_Message, getMessageIdValue);
+PHP_METHOD(Artemis_Message, setCorrelationIdValue);
+PHP_METHOD(Artemis_Message, getCorrelationIdValue);
+PHP_METHOD(Artemis_Message, setAddress);
+PHP_METHOD(Artemis_Message, getAddress);
+PHP_METHOD(Artemis_Message, setReplyTo);
+PHP_METHOD(Artemis_Message, getReplyTo);
+PHP_METHOD(Artemis_Message, setBodyValue);
+PHP_METHOD(Artemis_Message, getBodyValue);
+PHP_METHOD(Artemis_Message, toEncoded);
+PHP_METHOD(Artemis_Message, fromEncoded);
+PHP_METHOD(Artemis_Message, getDeliveryCount);
+PHP_METHOD(Artemis_Message, isRedelivered);
+PHP_METHOD(Artemis_Message, setAnnotations);
+PHP_METHOD(Artemis_Message, getAnnotations);
+#if PHP_VERSION_ID < 80000
+HashTable *art_gc(zval *, zval **, int *);
+#else
+HashTable *art_gc(zend_object *, zval **, int *);
+#endif
+#endif

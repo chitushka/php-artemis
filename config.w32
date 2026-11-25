@@ -1,11 +1,23 @@
 ARG_WITH("artemis", "Поддержка Artemis AMQP 1.0 через Qpid Proton C", "no");
 
 if (PHP_ARTEMIS != "no") {
-    if (CHECK_HEADER_ADD_INCLUDE("proton/proactor.h", "CFLAGS_ARTEMIS", PHP_ARTEMIS + "\\include;" + PHP_PHP_BUILD + "\\include") &&
+    var proton_includes = PHP_ARTEMIS + "\\include;" + PHP_PHP_BUILD + "\\include";
+    var proton_header_dir = search_paths("proton/version.h", proton_includes, "INCLUDE");
+    if (typeof(proton_header_dir) != "string" ||
+        !GREP_HEADER("proton/version.h", "#define\\s+PN_VERSION_MAJOR\\s+(\\d+)", proton_header_dir)) {
+        ERROR("Не найдена версия Qpid Proton в proton/version.h");
+    }
+    var proton_major = +RegExp.$1;
+    if (!GREP_HEADER("proton/version.h", "#define\\s+PN_VERSION_MINOR\\s+(\\d+)", proton_header_dir) ||
+        (proton_major == 0 && +RegExp.$1 < 37)) {
+        ERROR("Требуется Qpid Proton C версии 0.37 или новее");
+    }
+    if (CHECK_HEADER_ADD_INCLUDE("proton/proactor.h", "CFLAGS_ARTEMIS", proton_includes) &&
         CHECK_LIB("qpid-proton-core.lib", "artemis", PHP_ARTEMIS + "\\lib") &&
         CHECK_LIB("qpid-proton-proactor.lib", "artemis", PHP_ARTEMIS + "\\lib")) {
-        EXTENSION("artemis", "artemis.c");
-        ADD_FLAG("CFLAGS_ARTEMIS", "/std:c11 /W4 /WX /utf-8");
+        EXTENSION("artemis", "artemis.c src\\artemis_objects.c src\\artemis_values.c src\\artemis_transport.c src\\artemis_bindings.c src\\artemis_message.c src\\artemis_wire.c");
+        // Макросы Zend используют do/while с постоянным условием и вложенные переменные _zv.
+        ADD_FLAG("CFLAGS_ARTEMIS", "/std:c11 /W4 /WX /utf-8 /wd4127 /wd4456");
         AC_DEFINE("HAVE_ARTEMIS", 1, "Поддержка Artemis включена");
     } else {
         ERROR("Нужны заголовки и библиотеки Qpid Proton core/proactor; укажите --with-artemis=путь");

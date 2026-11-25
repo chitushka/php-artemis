@@ -1,0 +1,73 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  php:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+        debug: [false, true]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - shell: pwsh
+        env:
+          PHP_BRANCH: ${{ matrix.version }}
+          DEBUG_BUILD: ${{ matrix.debug }}
+        run: |
+          ./scripts/check-encoding.ps1
+          $arguments = @{ Versions = @($env:PHP_BRANCH) }
+          if ($env:DEBUG_BUILD -eq 'true') { $arguments.DebugBuild = $true }
+          ./scripts/test-matrix.ps1 @arguments
+      - if: matrix.version == '8.5' && matrix.debug == false
+        shell: pwsh
+        run: ./scripts/test-tls-broker.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: php-${{ matrix.version }}-debug-${{ matrix.debug }}
+          path: |
+            .codex/results/upgrade/
+            .codex/results/tls/
+          include-hidden-files: true
+  memory-and-variants:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { version: '7.4', mode: zts }
+          - { version: '8.5', mode: zts }
+          - { version: '7.4', mode: valgrind }
+          - { version: '8.5', mode: valgrind }
+          - { version: '8.3', mode: asan }
+          - { version: '8.3', mode: ubsan }
+          - { version: '8.5', mode: proton }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - shell: pwsh
+        env:
+          PHP_BRANCH: ${{ matrix.version }}
+          CHECK_MODE: ${{ matrix.mode }}
+        run: |
+          $arguments = @{ Versions = @($env:PHP_BRANCH); DebugBuild = $true }
+          switch ($env:CHECK_MODE) {
+            zts { $arguments.Zts = $true }
+            valgrind { $arguments.Valgrind = $true }
+            asan { $arguments.Sanitizers = 'address,undefined' }
+            ubsan { $arguments.Sanitizers = 'undefined' }
+            proton { $arguments.ProtonVersion = '0.40.0' }
+          }
+          ./scripts/test-matrix.ps1 @arguments
+      - if: matrix.mode == 'asan'
+        run: docker run --rm --entrypoint sh php-artemis-verify:8.3-debug-sanitizer-system /src/scripts/fuzz.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: php-${{ matrix.version }}-${{ matrix.mode }}
+          path: .codex/results/upgrade/
+          include-hidden-files: true
