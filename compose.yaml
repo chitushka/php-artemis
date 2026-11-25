@@ -1,0 +1,28 @@
+services:
+  broker:
+    image: apache/activemq-artemis:2.44.0-alpine
+    environment:
+      ARTEMIS_USER: artemis
+      ARTEMIS_PASSWORD: artemis
+      ANONYMOUS_LOGIN: "false"
+      JAVA_ARGS: "-Xms128M -Xmx512M -Dhawtio.offline=true -Dlog4j2.disableJmx=true"
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/lib/artemis-instance/log/artemis.log && grep -q 'AMQ221007' /var/lib/artemis-instance/log/artemis.log"]
+      interval: 5s
+      timeout: 10s
+      retries: 24
+  test:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: base
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.3}
+    environment:
+      ARTEMIS_HOST: broker
+      ARTEMIS_PORT: "5672"
+      ARTEMIS_USER: artemis
+      ARTEMIS_PASSWORD: artemis
+    depends_on:
+      broker:
+        condition: service_healthy

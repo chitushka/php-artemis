@@ -1,0 +1,13 @@
+ARG_WITH("artemis", "Поддержка Artemis AMQP 1.0 через Qpid Proton C", "no");
+
+if (PHP_ARTEMIS != "no") {
+    if (CHECK_HEADER_ADD_INCLUDE("proton/proactor.h", "CFLAGS_ARTEMIS", PHP_ARTEMIS + "\\include;" + PHP_PHP_BUILD + "\\include") &&
+        CHECK_LIB("qpid-proton-core.lib", "artemis", PHP_ARTEMIS + "\\lib") &&
+        CHECK_LIB("qpid-proton-proactor.lib", "artemis", PHP_ARTEMIS + "\\lib")) {
+        EXTENSION("artemis", "artemis.c");
+        ADD_FLAG("CFLAGS_ARTEMIS", "/std:c11 /W4 /WX /utf-8");
+        AC_DEFINE("HAVE_ARTEMIS", 1, "Поддержка Artemis включена");
+    } else {
+        ERROR("Нужны заголовки и библиотеки Qpid Proton core/proactor; укажите --with-artemis=путь");
+    }
+}
