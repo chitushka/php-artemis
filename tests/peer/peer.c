@@ -81,6 +81,10 @@ static void handle(peer *p, pn_event_t *event)
         case PN_CONNECTION_REMOTE_OPEN:
             pn_connection_set_container(connection, "artemis-test-peer");
             pn_connection_open(connection);
+            if (strcmp(p->mode, "deny-open") == 0) {
+                (void) pn_condition_set_name(pn_connection_condition(connection), "amqp:not-allowed");
+                pn_connection_close(connection);
+            }
             break;
         case PN_SESSION_REMOTE_OPEN:
             pn_session_open(pn_event_session(event));
@@ -115,7 +119,7 @@ static void handle(peer *p, pn_event_t *event)
                     size_t count = pending < sizeof(buffer) ? pending : sizeof(buffer);
                     ssize_t received = pn_link_recv(link, buffer, count);
                     if (received <= 0) exit(2);
-                    if (strcmp(p->mode, "interop") == 0) {
+                    if (strcmp(p->mode, "interop") == 0 || strncmp(p->mode, "tx-", 3) == 0) {
                         if ((size_t) received > sizeof(p->incoming) - p->incoming_length) exit(2);
                         memcpy(p->incoming + p->incoming_length, buffer, (size_t) received);
                         p->incoming_length += (size_t) received;
@@ -125,6 +129,28 @@ static void handle(peer *p, pn_event_t *event)
                 if (strcmp(p->mode, "drop") == 0 || strcmp(p->mode, "unknown") == 0) {
                     pn_proactor_disconnect(p->proactor, NULL);
                 } else if (!pn_delivery_partial(delivery)) {
+                    if (strncmp(p->mode, "tx-", 3) == 0) {
+                        pn_message_t *command = pn_message();
+                        pn_data_t *body, *state;
+                        uint64_t descriptor;
+                        if (!command || pn_message_decode(command, p->incoming, p->incoming_length) != 0) exit(2);
+                        body = pn_message_body(command); pn_data_rewind(body);
+                        if (!pn_data_next(body) || pn_data_type(body) != PN_DESCRIBED || !pn_data_enter(body) ||
+                            !pn_data_next(body) || pn_data_type(body) != PN_ULONG) exit(2);
+                        descriptor = pn_data_get_ulong(body); pn_message_free(command); p->incoming_length = 0;
+                        if (descriptor == 0x31) {
+                            state = pn_disposition_data(pn_delivery_local(delivery));
+                            if (pn_data_put_list(state) != 0 || !pn_data_enter(state) ||
+                                pn_data_put_binary(state, pn_bytes(7, "peer-id")) != 0 || !pn_data_exit(state)) exit(2);
+                            pn_delivery_update(delivery, 0x33); pn_delivery_settle(delivery); pn_link_flow(link, 1);
+                        } else if (descriptor == 0x32 && strcmp(p->mode, "tx-commit-unknown") == 0) {
+                            pn_proactor_disconnect(p->proactor, NULL);
+                        } else if (descriptor == 0x32) {
+                            (void) pn_condition_set_name(pn_disposition_condition(pn_delivery_local(delivery)), "amqp:transaction:rollback");
+                            pn_delivery_update(delivery, PN_REJECTED); pn_delivery_settle(delivery); pn_link_flow(link, 1);
+                        } else exit(2);
+                        break;
+                    }
                     if (strcmp(p->mode, "received") == 0) {
                         pn_delivery_update(delivery, PN_RECEIVED);
                         p->pending = delivery;

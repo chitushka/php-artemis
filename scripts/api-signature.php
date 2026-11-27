@@ -16,7 +16,7 @@ if (isset($argv[1], $argv[2]) && $argv[1] === 'compare') {
     exit;
 }
 if (!extension_loaded('artemis')) require dirname(__DIR__) . '/artemis.stub.php';
-$classes = ['Connection', 'Session', 'Sender', 'Receiver', 'Message', 'Delivery', 'ConnectionOptions', 'AmqpValue'];
+$classes = ['Connection', 'Session', 'Sender', 'Receiver', 'Message', 'Delivery', 'ConnectionOptions', 'AmqpValue', 'Transaction', 'Operation'];
 $result = [];
 foreach ($classes as $name) {
     $class = new ReflectionClass('Artemis\\' . $name);

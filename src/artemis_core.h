@@ -13,6 +13,9 @@
 #include "Zend/zend_exceptions.h"
 #include "Zend/zend_interfaces.h"
 #include "ext/standard/info.h"
+#if PHP_VERSION_ID >= 80200
+#include "Zend/zend_attributes.h"
+#endif
 #ifdef _MSC_VER
 #pragma warning(pop)
 #endif
@@ -44,22 +47,35 @@
 
 #define ART_MAX_MESSAGE ((size_t) 16 * 1024 * 1024)
 
+typedef struct art_websocket art_websocket;
+typedef struct art_operation_state art_operation_state;
+typedef struct art_object art_object;
+
 
 
 typedef struct {
     pn_connection_t *connection;
     pn_proactor_t *proactor;
     pn_ssl_domain_t *ssl_domain;
+    art_websocket *websocket;
+    art_operation_state *operations;
+    size_t operation_count;
     zend_long timeout;
     uint64_t sequence;
     bool used, remote_closed;
     size_t max_unsettled, max_message, max_properties, max_buffered;
     int prefetch;
+    bool persistent;
+    unsigned char pool_id[32];
 } art_connection_state;
 
 typedef struct {
     pn_session_t *session;
     pn_link_t *link;
+    zend_string *address;
+    zend_string *transaction_id;
+    bool transaction_done;
+    art_operation_state *operation;
     char *buffer;
     size_t length, capacity, unsettled;
 } art_endpoint_state;
@@ -68,12 +84,13 @@ typedef struct {
     pn_delivery_t *delivery;
     bool settled;
     uint64_t settlement;
+    void *transaction;
 } art_delivery_state;
 
 enum { ART_REF_PARENT, ART_REF_ROOT, ART_REF_PAYLOAD, ART_REF_COUNT };
 
 /* Настоящий массив zval позволяет GC обходить ссылки без арифметики между членами структуры. */
-typedef struct {
+struct art_object {
     zval refs[ART_REF_COUNT];
     bool active, failed;
     zend_string *error, *condition;
@@ -82,9 +99,10 @@ typedef struct {
         art_endpoint_state *endpoint;
         art_delivery_state *delivery;
         pn_message_t *message;
+        art_operation_state *operation;
     } as;
     zend_object std;
-} art_object;
+};
 
 #define ART_OBJ(zv) art_from_obj(Z_OBJ_P(zv))
 
@@ -113,15 +131,40 @@ typedef struct {
     art_batch_item *items;
     size_t count, next, completed, active, inflight_bytes;
     bool unknown;
+    uint64_t expected;
+    zend_string *transaction_id;
+    zend_string *declared_id;
     char tag[32];
 } art_wait;
+
+struct art_operation_state {
+    art_object *owner;
+    art_operation_state *next;
+    art_wait wait;
+    char *buffer;
+    uint64_t started;
+    zend_long timeout;
+    bool complete, error, linked;
+};
 
 extern zend_class_entry *art_connection_ce, *art_session_ce, *art_sender_ce;
 extern zend_class_entry *art_receiver_ce, *art_message_ce, *art_exception_ce, *art_timeout_ce;
 extern zend_class_entry *art_connection_error_ce, *art_link_error_ce, *art_delivery_error_ce;
 extern zend_class_entry *art_options_ce, *art_delivery_ce;
 extern zend_class_entry *art_value_ce;
+extern zend_class_entry *art_transaction_ce;
+extern zend_class_entry *art_operation_ce;
 extern zend_object_handlers art_handlers;
+
+typedef struct art_pool_entry art_pool_entry;
+ZEND_BEGIN_MODULE_GLOBALS(artemis)
+    art_pool_entry *pool;
+    zend_long pool_hits, pool_misses;
+    uint64_t container_sequence;
+    size_t pool_count;
+ZEND_END_MODULE_GLOBALS(artemis)
+ZEND_EXTERN_MODULE_GLOBALS(artemis)
+#define ART_G(name) ZEND_MODULE_GLOBALS_ACCESSOR(artemis, name)
 #if PHP_VERSION_ID >= 80000
 #define ART_ARG_DEFAULT(name, type, value) ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, name, type, 0, value)
 #else
@@ -159,10 +202,31 @@ int art_batch_progress(art_object *c, art_wait *w);
 void art_settle_delivery(art_object *delivery, uint64_t outcome);
 int art_progress(art_object *c, art_wait *w);
 int art_pump(art_object *c, art_wait *w, zend_long timeout);
+void art_network_event(art_object *c, art_wait *w, pn_event_t *event);
+bool art_websocket_connect(art_object *c, const char *host, zend_long port, pn_transport_t *transport);
+int art_websocket_pump(art_object *c, art_wait *w, zend_long timeout);
+void art_websocket_free(art_object *c);
+void art_websocket_finish(art_object *c);
 void art_disconnect(art_object *c);
+void art_connection_init(art_object *o, zend_long timeout, zval *options);
+void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_string *username, zend_string *password);
+void art_session_create(zval *connection, zval *output);
+void art_link_create(zval *session, zend_string *address, bool sender, zval *output);
 void art_invalidate_endpoints(art_object *c);
+bool art_transaction_state(pn_delivery_t *delivery, zend_string *id, uint64_t outcome);
+uint64_t art_transaction_outcome(pn_delivery_t *delivery, zend_string *id);
+bool art_transaction_declared(pn_delivery_t *delivery, zend_string **id);
+void art_transaction_abandon(art_object *o);
 void art_create_link(INTERNAL_FUNCTION_PARAMETERS, bool sender);
 void art_receive(INTERNAL_FUNCTION_PARAMETERS, bool manual);
+void art_receive_result(zval *receiver, pn_delivery_t *delivery, bool manual, zval *output);
+void art_operations_progress(art_object *c);
+void art_operations_disconnect(art_object *c);
+void art_operation_free(art_object *o);
+void art_endpoint_operation_free(art_object *o);
+void art_pool_shutdown(void);
+void art_pool_clear(art_pool_entry **pool, size_t *count);
+zend_long art_operations_timeout(art_object *c, zend_long timeout);
 void art_delivery_finish(INTERNAL_FUNCTION_PARAMETERS, uint64_t outcome);
 bool art_body(pn_message_t *message, zend_string *body);
 int art_put_scalar(pn_data_t *data, zval *value);
@@ -177,6 +241,11 @@ void art_get_identifier(INTERNAL_FUNCTION_PARAMETERS, bool correlation);
 bool art_encode(pn_message_t *message, size_t limit, char **buffer, size_t *capacity, size_t *length);
 PHP_METHOD(Artemis_Connection, __construct);
 PHP_METHOD(Artemis_Connection, open);
+PHP_METHOD(Artemis_Connection, connect);
+PHP_METHOD(Artemis_Connection, persistent);
+PHP_METHOD(Artemis_Connection, release);
+PHP_METHOD(Artemis_Connection, clearPersistentPool);
+PHP_METHOD(Artemis_Connection, persistentPoolStats);
 PHP_METHOD(Artemis_Connection, close);
 PHP_METHOD(Artemis_Connection, isOpen);
 PHP_METHOD(Artemis_Connection, createSession);
@@ -184,6 +253,20 @@ PHP_METHOD(Artemis_Endpoint, __construct);
 PHP_METHOD(Artemis_Endpoint, close);
 PHP_METHOD(Artemis_Session, createSender);
 PHP_METHOD(Artemis_Session, createReceiver);
+PHP_METHOD(Artemis_Session, recreate);
+PHP_METHOD(Artemis_Session, beginTransaction);
+PHP_METHOD(Artemis_Transaction, send);
+PHP_METHOD(Artemis_Transaction, accept);
+PHP_METHOD(Artemis_Transaction, commit);
+PHP_METHOD(Artemis_Transaction, rollback);
+PHP_METHOD(Artemis_Transaction, isActive);
+PHP_METHOD(Artemis_Sender, sendAsync);
+PHP_METHOD(Artemis_Receiver, receiveAsync);
+PHP_METHOD(Artemis_Operation, isComplete);
+PHP_METHOD(Artemis_Operation, getResult);
+PHP_METHOD(Artemis_Operation, cancel);
+PHP_METHOD(Artemis_Sender, recreate);
+PHP_METHOD(Artemis_Receiver, recreate);
 PHP_METHOD(Artemis_Sender, send);
 PHP_METHOD(Artemis_Receiver, receive);
 PHP_METHOD(Artemis_Receiver, receiveDelivery);

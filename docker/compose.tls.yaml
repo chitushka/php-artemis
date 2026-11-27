@@ -3,21 +3,22 @@ services:
     image: apache/activemq-artemis:2.44.0-alpine@sha256:1bce124d2324faeb1253e2db4bb68d64decf46412ecfd8d9ef46c08b1b4af5b4
     entrypoint: ["bash", "/tls-broker-entrypoint.sh"]
     environment:
-      JAVA_ARGS: "-Xms128M -Xmx256M -Dhawtio.offline=true -Dlog4j2.disableJmx=true"
+      JAVA_ARGS: "-Xms128M -Xmx256M -XX:ActiveProcessorCount=2 -Dhawtio.offline=true -Dlog4j2.disableJmx=true"
     volumes:
       - ${ARTEMIS_TLS_DIRECTORY}:/fixtures:ro
       - ../scripts/tls-broker-entrypoint.sh:/tls-broker-entrypoint.sh:ro
     healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5671 && exec 4<>/dev/tcp/127.0.0.1/5673"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5671 && exec 4<>/dev/tcp/127.0.0.1/5673 && exec 5<>/dev/tcp/127.0.0.1/5674"]
       interval: 3s
       timeout: 5s
-      retries: 40
+      retries: 100
   test:
     image: ${ARTEMIS_VERIFY_IMAGE:-php-artemis-verify:8.5-release-system}
     environment:
       ARTEMIS_HOST: broker
       ARTEMIS_TLS_FIXTURES: /fixtures
+      ARTEMIS_TEST_WSS: ${ARTEMIS_TEST_WSS:-0}
     volumes:
       - ..:/project:ro
       - ${ARTEMIS_TLS_DIRECTORY}:/fixtures:ro
-    command: ["/opt/php/bin/php", "-n", "-d", "extension=/build/modules/artemis.so", "/project/tests/integration/tls-broker.php"]
+    command: ["sh", "/project/scripts/run-tls-check.sh"]

@@ -13,6 +13,15 @@ export ARTEMIS_PEER_PROGRAM="$work/peer" ARTEMIS_TLS_FIXTURES="$work/tls"
 export TEST_PHP_EXECUTABLE="$php_bin" REPORT_EXIT_STATUS=1 NO_INTERACTION=1
 "$php_bin" -n -d "extension=$extension" "$source_dir/scripts/test-metadata.php" "$source_dir" "$extension" > "$results/metadata.txt"
 ldd "$extension" > "$results/libraries.txt"
+ldd "$php_bin" > "$results/php-libraries.txt"
+if [ -n "${EXPECTED_SANITIZERS:-}" ]; then
+    nm -D "$extension" > "$results/sanitizer-symbols.txt"
+    grep -q '__ubsan_' "$results/sanitizer-symbols.txt"
+    if [ "$EXPECTED_SANITIZERS" = address,undefined ]; then
+        grep -q '__asan_' "$results/sanitizer-symbols.txt"
+        grep -q libasan "$results/php-libraries.txt"
+    fi
+fi
 "$php_bin" -n "$source_dir/scripts/api-signature.php" > "$work/stub.api"
 "$php_bin" -n -d "extension=$extension" "$source_dir/scripts/api-signature.php" > "$work/native.api"
 "$php_bin" -n "$source_dir/scripts/api-signature.php" compare "$work/stub.api" "$work/native.api" > "$results/api.txt"

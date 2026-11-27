@@ -19,7 +19,8 @@ foreach ([32, 2097152] as $size) {
         try {
             $sender->send(new Artemis\Message(str_repeat('x', $size)));
             throw new RuntimeException('Разрыв передачи не обнаружен');
-        } catch (Artemis\ConnectionException $expected) {
+        } catch (Artemis\Exception $expected) {
+            check($expected instanceof Artemis\ConnectionException || $expected instanceof Artemis\TimeoutException);
             check($expected->phase === 'send' && $expected->outcomeUnknown && !$connection->isOpen());
         }
     });

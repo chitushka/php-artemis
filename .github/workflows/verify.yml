@@ -24,7 +24,7 @@ jobs:
           ./scripts/test-matrix.ps1 @arguments
       - if: matrix.version == '8.5' && matrix.debug == false
         shell: pwsh
-        run: ./scripts/test-tls-broker.ps1
+        run: ./scripts/test-tls-broker.ps1 -WebSocket
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -64,7 +64,7 @@ jobs:
           }
           ./scripts/test-matrix.ps1 @arguments
       - if: matrix.mode == 'asan'
-        run: docker run --rm --entrypoint sh php-artemis-verify:8.3-debug-sanitizer-system /src/scripts/fuzz.sh
+        run: docker run --rm --entrypoint sh php-artemis-verify:8.3-debug-asan-ubsan-system /src/scripts/fuzz.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

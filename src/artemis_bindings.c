@@ -5,14 +5,20 @@
 PHP_METHOD(Artemis_Connection, __construct)
 {
     zend_long timeout = 5000;
-    zval *options = NULL, *values, rv;
-    art_object *o = ART_OBJ(ZEND_THIS);
+    zval *options = NULL;
     ZEND_PARSE_PARAMETERS_START(0, 2)
         Z_PARAM_OPTIONAL
         Z_PARAM_LONG(timeout)
         Z_PARAM_OBJECT_OF_CLASS_EX(options, art_options_ce, 1, 0)
     ZEND_PARSE_PARAMETERS_END();
     (void) return_value;
+    art_connection_init(ART_OBJ(ZEND_THIS), timeout, options);
+}
+
+/* Общая настройка обычного соединения и каждой независимой попытки failover. */
+void art_connection_init(art_object *o, zend_long timeout, zval *options)
+{
+    zval *values, rv;
     if (!art_timeout(timeout)) {
         return;
     }
@@ -43,12 +49,6 @@ PHP_METHOD(Artemis_Connection, open)
 {
     zend_string *host = NULL, *username = NULL, *password = NULL;
     zend_long port = 5672;
-    char address[PN_MAX_ADDR], port_string[16], container[80];
-    pn_transport_t *transport;
-    pn_sasl_t *sasl;
-    art_object *c = ART_OBJ(ZEND_THIS);
-    art_wait wait = {0};
-    int length, result;
     ZEND_PARSE_PARAMETERS_START(1, 4)
         Z_PARAM_STR(host)
         Z_PARAM_OPTIONAL
@@ -57,6 +57,20 @@ PHP_METHOD(Artemis_Connection, open)
         Z_PARAM_STR(password)
     ZEND_PARSE_PARAMETERS_END();
     (void) return_value;
+    art_connection_open(ART_OBJ(ZEND_THIS), host, port, username, password);
+}
+
+/* Одна попытка никогда не восстанавливает использованный транспорт и не повторяет отправки. */
+void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_string *username, zend_string *password)
+{
+    char address[PN_MAX_ADDR], port_string[16], container[80];
+    pn_transport_t *transport;
+    pn_sasl_t *sasl;
+    art_wait wait = {0};
+    int length, result;
+    bool websocket = art_option_string(c, "webSocketPath") != NULL;
+    uint64_t started = (uint64_t) pn_proactor_now_64();
+    zend_long timeout;
     if (!art_string(host, false) || (username && !art_string(username, true)) ||
         (password && !art_string(password, true))) {
         return;
@@ -80,10 +94,10 @@ PHP_METHOD(Artemis_Connection, open)
         return;
     }
     c->as.connection->used = true;
-    c->as.connection->proactor = pn_proactor();
+    c->as.connection->proactor = websocket ? NULL : pn_proactor();
     c->as.connection->connection = pn_connection();
     transport = pn_transport();
-    if (c->as.connection->proactor == NULL || c->as.connection->connection == NULL || transport == NULL) {
+    if ((!websocket && c->as.connection->proactor == NULL) || c->as.connection->connection == NULL || transport == NULL) {
         if (transport) pn_transport_free(transport);
         if (c->as.connection->connection) pn_connection_free(c->as.connection->connection);
         c->as.connection->connection = NULL;
@@ -91,10 +105,12 @@ PHP_METHOD(Artemis_Connection, open)
         art_throw("Не удалось выделить соединение Proton");
         return;
     }
-    (void) snprintf(container, sizeof(container), "php-artemis-%p", (void *) c);
+    ART_G(container_sequence)++;
+    (void) snprintf(container, sizeof(container), "php-artemis-%p-%llu-%llu", (void *) c,
+        (unsigned long long) pn_proactor_now_64(), (unsigned long long) ART_G(container_sequence));
     pn_connection_set_container(c->as.connection->connection, container);
     pn_connection_set_hostname(c->as.connection->connection, ZSTR_VAL(host));
-    if (!art_tls(c, transport, ZSTR_VAL(host))) {
+    if (!websocket && !art_tls(c, transport, ZSTR_VAL(host))) {
         pn_transport_free(transport);
         pn_connection_free(c->as.connection->connection);
         c->as.connection->connection = NULL;
@@ -120,10 +136,17 @@ PHP_METHOD(Artemis_Connection, open)
     }
     pn_transport_set_idle_timeout(transport, (pn_millis_t) art_option_long(c, "idleTimeoutMs", 30000));
     pn_connection_open(c->as.connection->connection);
-    pn_proactor_connect2(c->as.connection->proactor, c->as.connection->connection, transport, address);
+    if (websocket) {
+        if (!art_websocket_connect(c, ZSTR_VAL(host), port, transport)) { art_disconnect(c); return; }
+    } else pn_proactor_connect2(c->as.connection->proactor, c->as.connection->connection, transport, address);
     wait.kind = ART_OPEN;
     wait.object = c;
-    result = art_pump(c, &wait, c->as.connection->timeout);
+    timeout = c->as.connection->timeout;
+    if (websocket) {
+        uint64_t elapsed = (uint64_t) pn_proactor_now_64() - started;
+        timeout = elapsed >= (uint64_t) timeout ? 0 : timeout - (zend_long) elapsed;
+    }
+    result = timeout ? art_pump(c, &wait, timeout) : 0;
     if (result <= 0) {
         art_disconnect(c);
         if (result == 0) art_raise(art_timeout_ce, "Истёк таймаут подключения", "open", NULL, 0, false);
@@ -139,12 +162,14 @@ PHP_METHOD(Artemis_Connection, close)
     art_wait wait = {0};
     ZEND_PARSE_PARAMETERS_NONE();
     (void) return_value;
+    if (c->as.connection->operations) { art_disconnect(c); return; }
     if (c->as.connection->connection && c->active && !c->failed) {
         pn_connection_close(c->as.connection->connection);
         wait.kind = ART_CLOSE;
         wait.object = c;
         int result = art_pump(c, &wait, c->as.connection->timeout);
         if (result == 0) art_raise(art_timeout_ce, "Истёк таймаут закрытия", "close", NULL, 0, false);
+        if (result > 0 && c->as.connection->websocket) art_websocket_finish(c);
     }
     art_disconnect(c);
 }
@@ -160,13 +185,19 @@ PHP_METHOD(Artemis_Connection, isOpen)
 /** Создаёт нативную AMQP-сессию и возвращает объект Session. */
 PHP_METHOD(Artemis_Connection, createSession)
 {
+    ZEND_PARSE_PARAMETERS_NONE();
+    art_session_create(ZEND_THIS, return_value);
+}
+
+/* Родитель удерживается и при частично открытой сессии, чтобы её деструктор был безопасен. */
+void art_session_create(zval *connection, zval *output)
+{
     art_object *c, *s;
     art_wait wait = {0};
-    ZEND_PARSE_PARAMETERS_NONE();
-    if (!art_require(ART_OBJ(ZEND_THIS), &c)) return;
-    object_init_ex(return_value, art_session_ce);
-    s = ART_OBJ(return_value);
-    ZVAL_COPY(&s->refs[ART_REF_PARENT], ZEND_THIS);
+    if (!art_require(ART_OBJ(connection), &c)) return;
+    object_init_ex(output, art_session_ce);
+    s = ART_OBJ(output);
+    ZVAL_COPY(&s->refs[ART_REF_PARENT], connection);
     s->as.endpoint->session = pn_session(c->as.connection->connection);
     if (!s->as.endpoint->session) {
         art_throw("Не удалось выделить сессию Proton");
@@ -199,6 +230,9 @@ PHP_METHOD(Artemis_Endpoint, close)
     if (!o->active) return;
     c = art_connection_of(o);
     if (!c) return;
+    if ((o->std.ce == art_sender_ce || o->std.ce == art_receiver_ce) && o->as.endpoint->operation) {
+        art_disconnect(c); return;
+    }
     if (c->as.connection->connection != NULL) {
         if (o->as.endpoint->link) pn_link_close(o->as.endpoint->link);
         else if (o->as.endpoint->session) pn_session_close(o->as.endpoint->session);
@@ -210,16 +244,23 @@ PHP_METHOD(Artemis_Endpoint, close)
 void art_create_link(INTERNAL_FUNCTION_PARAMETERS, bool sender)
 {
     zend_string *address = NULL;
-    art_object *s = ART_OBJ(ZEND_THIS), *c, *link;
-    char name[80];
-    art_wait wait = {0};
     ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_STR(address)
     ZEND_PARSE_PARAMETERS_END();
+    art_link_create(ZEND_THIS, address, sender, return_value);
+}
+
+/* Адрес сохраняется независимо от Proton, в том числе после уничтожения старого транспорта. */
+void art_link_create(zval *session, zend_string *address, bool sender, zval *output)
+{
+    art_object *s = ART_OBJ(session), *c, *link;
+    char name[80];
+    art_wait wait = {0};
     if (!art_string(address, false) || !art_require(s, &c)) return;
-    object_init_ex(return_value, sender ? art_sender_ce : art_receiver_ce);
-    link = ART_OBJ(return_value);
-    ZVAL_COPY(&link->refs[ART_REF_PARENT], ZEND_THIS);
+    object_init_ex(output, sender ? art_sender_ce : art_receiver_ce);
+    link = ART_OBJ(output);
+    link->as.endpoint->address = zend_string_copy(address);
+    ZVAL_COPY(&link->refs[ART_REF_PARENT], session);
     ZVAL_COPY(&link->refs[ART_REF_ROOT], &s->refs[ART_REF_PARENT]);
     c->as.connection->sequence++;
     (void) snprintf(name, sizeof(name), "php-%s-%llu", sender ? "sender" : "receiver",
@@ -295,7 +336,7 @@ PHP_METHOD(Artemis_Sender, send)
 /* Ручной режим удерживает delivery до явного settlement и не теряет связь с родителем. */
 void art_receive(INTERNAL_FUNCTION_PARAMETERS, bool manual)
 {
-    art_object *o = ART_OBJ(ZEND_THIS), *c, *message;
+    art_object *o = ART_OBJ(ZEND_THIS), *c;
     zend_long timeout = 0;
     zend_bool timeout_is_null = 1;
     int result;
@@ -319,12 +360,18 @@ void art_receive(INTERNAL_FUNCTION_PARAMETERS, bool manual)
         if (c->failed) art_disconnect(c);
         return;
     }
+    art_receive_result(ZEND_THIS, wait.delivery, manual, return_value);
+}
+
+void art_receive_result(zval *receiver, pn_delivery_t *native_delivery, bool manual, zval *return_value)
+{
+    art_object *o = ART_OBJ(receiver), *c = art_connection_of(o), *message;
     object_init_ex(return_value, art_message_ce);
     message = ART_OBJ(return_value);
     if (message->as.message == NULL) return;
     if (!art_wire_validate(o->as.endpoint->buffer, o->as.endpoint->length, 4096, 16) || pn_message_decode(message->as.message, o->as.endpoint->buffer ? o->as.endpoint->buffer : "", o->as.endpoint->length) != 0) {
-        pn_delivery_update(wait.delivery, PN_REJECTED);
-        pn_delivery_settle(wait.delivery);
+        pn_delivery_update(native_delivery, PN_REJECTED);
+        pn_delivery_settle(native_delivery);
         o->as.endpoint->length = 0;
         art_raise(art_delivery_error_ce, "Получено некорректное или неподдерживаемое сообщение AMQP", "receive", NULL, PN_REJECTED, false);
         return;
@@ -333,8 +380,8 @@ void art_receive(INTERNAL_FUNCTION_PARAMETERS, bool manual)
         pn_data_t *properties = pn_message_properties(message->as.message);
         pn_data_rewind(properties);
         if (pn_data_next(properties) && (pn_data_type(properties) != PN_MAP || pn_data_get_map(properties) / 2 > c->as.connection->max_properties)) {
-            pn_delivery_update(wait.delivery, PN_REJECTED);
-            pn_delivery_settle(wait.delivery);
+            pn_delivery_update(native_delivery, PN_REJECTED);
+            pn_delivery_settle(native_delivery);
             o->as.endpoint->length = 0;
             art_raise(art_delivery_error_ce, "Превышен лимит свойств или неверный тип properties", "receive", NULL, PN_REJECTED, false);
             return;
@@ -346,22 +393,22 @@ void art_receive(INTERNAL_FUNCTION_PARAMETERS, bool manual)
         ZVAL_COPY_VALUE(&value, return_value);
         object_init_ex(return_value, art_delivery_ce);
         delivery = ART_OBJ(return_value);
-        ZVAL_COPY(&delivery->refs[ART_REF_PARENT], ZEND_THIS);
+        ZVAL_COPY(&delivery->refs[ART_REF_PARENT], receiver);
         ZVAL_COPY(&delivery->refs[ART_REF_ROOT], &o->refs[ART_REF_ROOT]);
         ZVAL_COPY_VALUE(&delivery->refs[ART_REF_PAYLOAD], &value);
-        delivery->as.delivery->delivery = wait.delivery;
+        delivery->as.delivery->delivery = native_delivery;
         o->as.endpoint->unsettled++;
         (void) pn_link_advance(o->as.endpoint->link);
     } else {
         if (!art_automatic_message(message->as.message)) {
-            pn_delivery_update(wait.delivery, PN_REJECTED);
-            pn_delivery_settle(wait.delivery);
+            pn_delivery_update(native_delivery, PN_REJECTED);
+            pn_delivery_settle(native_delivery);
             o->as.endpoint->length = 0;
             if (!EG(exception)) art_raise(art_delivery_error_ce, "Сообщение содержит неподдерживаемые значения автоматического приёма; используйте receiveDelivery", "receive", NULL, PN_REJECTED, false);
             return;
         }
-        pn_delivery_update(wait.delivery, PN_ACCEPTED);
-        pn_delivery_settle(wait.delivery);
+        pn_delivery_update(native_delivery, PN_ACCEPTED);
+        pn_delivery_settle(native_delivery);
     }
     o->as.endpoint->length = 0;
     if (o->as.endpoint->capacity > 65536) { efree(o->as.endpoint->buffer); o->as.endpoint->buffer = NULL; o->as.endpoint->capacity = 0; }
@@ -404,9 +451,16 @@ PHP_METHOD(Artemis_Connection, poll)
     ZEND_PARSE_PARAMETERS_END();
     if (timeout < 0 || timeout > INT_MAX) { art_throw("Таймаут poll должен быть от 0 до 2147483647"); return; }
     if (!art_require(ART_OBJ(ZEND_THIS), &c)) return;
+    art_operations_progress(c);
+    if (!c->active || !c->as.connection->connection) RETURN_FALSE;
     wait.kind = ART_POLL;
     wait.object = c;
-    if (art_pump(c, &wait, timeout) < 0) return;
+    if (art_pump(c, &wait, art_operations_timeout(c, timeout)) < 0) {
+        /* PN_TRANSPORT_ERROR может прийти отдельным пакетом раньше PN_TRANSPORT_CLOSED. */
+        if (c->failed || !c->as.connection->connection) art_disconnect(c);
+        return;
+    }
+    art_operations_progress(c);
     RETURN_BOOL(wait.activity);
 }
 
@@ -425,6 +479,7 @@ void art_delivery_finish(INTERNAL_FUNCTION_PARAMETERS, uint64_t outcome)
     ZEND_PARSE_PARAMETERS_NONE();
     (void) return_value;
     if (Z_ISUNDEF(o->refs[ART_REF_PARENT])) { art_throw("Delivery не инициализирован"); return; }
+    if (o->as.delivery->transaction) { art_throw("Доставкой управляет активная Transaction"); return; }
     if (o->as.delivery->settled) {
         if (o->as.delivery->settlement != outcome) art_throw("Доставка уже завершена другим исходом");
         return;

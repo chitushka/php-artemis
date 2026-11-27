@@ -1,4 +1,4 @@
-# php-artemis 0.2.0
+# php-artemis 0.3.0
 
 Нативное синхронное расширение PHP для Apache ArtemisMQ по AMQP 1.0.
 Реализация — C99; все исходники, комментарии и документация — UTF-8 без BOM.
@@ -23,6 +23,8 @@ make install
 Флаги: `-std=c99 -Wall -Wextra -Werror`. Нестандартный каталог Proton задаётся через
 PKG_CONFIG_PATH и путь загрузчика библиотек. Proton 0.22 из bullseye не подходит.
 Docker проверяет Proton 0.37.0 и отдельно 0.40.0 с закреплённым SHA-512 архива.
+Для WSS дополнительно требуется загруженное расширение PHP OpenSSL. Обычный TCP,
+TLS через Proton и WS работают без PHP OpenSSL. Дополнительных библиотек для WS нет.
 
 Windows: нужны [PHP SDK](https://github.com/php/php-sdk-binary-tools), современный
 MSVC с `/std:c11`, Windows SDK, CMake, Python и Proton той же архитектуры.
@@ -72,7 +74,8 @@ SourceRoot должен содержать отдельные деревья `ph
 `php-8.1.34`, `php-8.2.34`, `php-8.3.36`, `php-8.4.26`, `php-8.5.12`.
 Для одной версии передайте `-Versions 8.5`. Сценарий использует cl/nmake,
 собирает C-партнёра и TLS-сертификаты; sh/openssl доступны в окружении SDK.
-Журналы и хеши сохраняются в `.codex/results/windows`.
+Для WS задайте ARTEMIS_WS_PORT, если порт отличается от 61616.
+Журналы и хеши каждого запуска сохраняются отдельно в `.codex/results/windows`.
 
 ## Подключение и подтверждение после обработки
 
@@ -158,7 +161,7 @@ send ждёт ACCEPTED; промежуточный RECEIVED не заверша�
 REJECTED/RELEASED/MODIFIED вызывают DeliveryException, сохраняя исправное соединение.
 Таймаут кредита до начала передачи также сохраняет соединение. Если передача
 началась, а окончательный исход неизвестен, соединение становится непригодным.
-Retry отсутствует: другая сторона могла уже обработать сообщение.
+Автоматического повтора сообщений нет: другая сторона могла уже обработать сообщение.
 
 `sendBatch(array $messages)` принимает до 1024 Message и возвращает результаты в
 порядке входа: `['outcome' => 'accepted', 'conditionName' => null]`. Исходы:
@@ -208,7 +211,166 @@ poll/следующая операция обнаруживает обрыв. DN
 
 Connection одноразовый после сетевой попытки; для восстановления создайте новый.
 Клонирование, сериализация и наследование запрещены. В PHP 8.2+ запрещены динамические
-свойства. Persistent connections, failover, транзакции, WebSocket и event loop — задачи Д8.
+свойства. Возможности Д8 реализованы ниже; требования и жизненный цикл пула
+зафиксированы в [DESIGN.md](DESIGN.md).
+
+## Failover и восстановление endpoint
+
+`Connection::connect()` перебирает список серверов по кругу, создавая отдельный
+Connection для каждой попытки. Весь список и политика проверяются до подключения.
+TLS/SASL-настройки общие; без peerName имя сертификата проверяется по host каждого
+сервера. Отказы аутентификации, сертификатов и протокола прекращают перебор.
+Повторяются timeout открытия, `proton:io`, `amqp:connection:forced` и
+`amqp:resource-limit-exceeded` на стадии открытия.
+
+```php
+$servers = [
+    ['host' => 'mq-a.example.net', 'port' => 5671,
+     'username' => 'application', 'password' => getenv('MQ_PASSWORD')],
+    ['host' => 'mq-b.example.net', 'port' => 5671,
+     'username' => 'application', 'password' => getenv('MQ_PASSWORD')],
+];
+$options = new Artemis\ConnectionOptions(['tls' => true, 'caFile' => '/etc/ssl/artemis-ca.pem']);
+$retry = ['maxAttempts' => 4, 'initialBackoffMs' => 100,
+          'maxBackoffMs' => 1000, 'totalTimeoutMs' => 10000];
+$c = Artemis\Connection::connect($servers, 3000, $options, $retry);
+$s = $c->createSession();
+$w = $s->createSender('orders');
+$r = $s->createReceiver('orders');
+
+// После решения приложения о восстановлении создаётся новая иерархия.
+$c->close();
+$next = Artemis\Connection::connect($servers, 3000, $options, $retry);
+$nextSession = $s->recreate($next);
+$nextSender = $w->recreate($nextSession);
+$nextReceiver = $r->recreate($nextSession);
+```
+
+Допускается 1–32 сервера. maxAttempts: 1–64, по умолчанию число серверов;
+initialBackoffMs=100 и maxBackoffMs=1000: 0–60000 мс, начальная задержка не больше
+максимальной. Задержка удваивается до предела, jitter отсутствует.
+totalTimeoutMs=30000: 1–2147483647 мс, включает попытки и задержки. Если до следующей
+попытки бюджета недостаточно, вызов завершается сразу. Планирование ОС и DNS
+сохраняют ограничения системного resolver. timeoutMs ограничивает одну попытку;
+возвращённый Connection использует его для дальнейших операций.
+
+Исключение содержит attempts и endpointIndex с индексом последнего сервера от нуля.
+Старые объекты остаются закрытыми; recreate сохраняет адрес, применяя настройки
+нового Connection. Delivery и Transaction не переносятся. Отправки не повторяются
+при восстановлении. При outcomeUnknown приложение сверяет свой журнал обработки
+по стабильному message-id либо применяет собственную дедупликацию; один message-id
+сам по себе не гарантирует дедупликацию брокером. Для batch проверяйте каждый results.
+В PHP 8.2+ пароли и список серверов помечены SensitiveParameter в stack trace.
+
+## Локальные транзакции AMQP
+
+```php
+$tx = $s->beginTransaction();
+$delivery = $r->receiveDelivery();
+if ($delivery !== null) {
+    $tx->accept($delivery);
+    $tx->send($w, new Artemis\Message('Обработано'));
+    $tx->commit();
+} else {
+    $tx->rollback();
+}
+```
+
+Transaction использует AMQP coordinator, declare/discharge и transactional-state.
+Sender и Delivery должны принадлежать той же Session. Отправка ждёт предварительного
+ACCEPTED, доступность сообщения наступает после commit. rollback отменяет отправки
+и освобождает связанные Delivery для повторного приёма. Прямой settlement такой
+Delivery запрещён до завершения транзакции. Повторный accept одной Delivery в той
+же транзакции безопасен; commit/rollback завершённого объекта отклоняется.
+
+Потеря ответа на commit означает outcomeUnknown; автоматического повтора commit
+нет. Распределённые транзакции, XA и атомарность с внешней БД не предоставляются.
+Уничтожение незавершённой Transaction закрывает весь Connection для отката без
+ожидания в деструкторе. Завершайте транзакцию явно. Сообщения без tx->send и
+подтверждения без tx->accept продолжают обычный режим.
+
+## WebSocket и WSS
+
+```php
+$options = new Artemis\ConnectionOptions([
+    'webSocketPath' => '/amqp', 'tls' => true,
+    'caFile' => '/etc/ssl/artemis-ca.pem', 'peerName' => 'mq.example.net',
+]);
+$c = new Artemis\Connection(5000, $options);
+$c->open('mq.example.net', 443, 'application', getenv('MQ_PASSWORD'));
+```
+
+webSocketPath включает RFC 6455 с подпротоколом `amqp`; при tls=false используется WS,
+при tls=true — WSS с PHP OpenSSL. Путь: 1–2048 печатных ASCII-байтов, начинается с `/`,
+без пробелов, `#` и управляющих символов; percent-encoding выполняет приложение.
+TLS проверяет CA/имя/срок сертификата; mTLS использует те же certFile/keyFile.
+Поддерживаются бинарные кадры, continuation, ping/pong и close. Сжатие, HTTP proxy,
+редиректы, дополнительные HTTP-заголовки и текстовые WebSocket-кадры не поддерживаются.
+Один входной WS-кадр ограничен 16 МиБ; лимит AMQP-сообщения действует отдельно.
+Входные кадры обрабатываются потоково с фиксированными буферами.
+
+## Неблокирующие операции и event loop
+
+```php
+$send = $w->sendAsync(new Artemis\Message('async'));
+$receive = $r->receiveAsync(3000);
+while (!$send->isComplete() || !$receive->isComplete()) {
+    $c->poll(0);
+    // Здесь приложение может обслужить другие задачи или уступить управление своему циклу.
+}
+$send->getResult();
+$delivery = $receive->getResult();
+if ($delivery !== null) $delivery->accept();
+```
+
+В рабочем event loop вызывайте poll(0) из таймера с интервалом 1–10 мс и снимайте
+завершённые Operation; установка соединения, сессий, каналов и транзакций синхронная.
+sendAsync копирует кодированное сообщение до возврата. receiveAsync возвращает
+Delivery/null через getResult, автоматического ACCEPTED нет. Одновременно допускается
+одна Operation на канал и не более maxUnsettled на Connection. Другие операции
+занятого канала отклоняются. Результат/ошибка сохраняется и допускает повторное чтение;
+getResult до завершения вызывает исключение. Таймаут приёма даёт null; отправки —
+TimeoutException с признаком неизвестного исхода, если передача началась.
+
+cancel и уничтожение незавершённой Operation отменяют ожидание. Начатая отправка
+при этом закрывает Connection с неизвестным исходом; остальные Operation завершаются
+ошибкой. Закрытие занятого endpoint также закрывает транспорт. poll может сообщить
+транспортную ошибку; сохранённые результаты Operation доступны после неё.
+Без регулярного poll операции и heartbeat не продвигаются. Пользовательские callbacks
+из нативного транспорта не вызываются; API не требует Fibers и работает в PHP 7.4.
+
+## Persistent connections
+
+```php
+$poolOptions = new Artemis\ConnectionOptions([
+    'tls' => true, 'caFile' => '/etc/ssl/artemis-ca.pem',
+]);
+$c = Artemis\Connection::persistent('orders', 'mq.example.net', 5671,
+    'application', getenv('MQ_PASSWORD'), 5000, $poolOptions);
+try {
+    $s = $c->createSession();
+    $w = $s->createSender('orders');
+    $w->send(new Artemis\Message('pooled'));
+} finally {
+    unset($w, $s);
+    if ($c->isOpen()) $c->release();
+}
+```
+
+release требует уничтожения всех Session, Sender, Receiver, Delivery, Transaction
+и завершения Operation. Старый wrapper становится закрытым. close и уничтожение
+аренды закрывают транспорт; автоматического возврата в пул нет.
+
+Пул принадлежит одному потоку PHP и содержит до 8 свободных TCP/TLS-соединений.
+TTL свободной записи — 15 с, очистка ленивая; перед выдачей проверяется настоящий
+AMQP BEGIN. Истёкшее/оборванное соединение заменяется новым, без повтора сообщений.
+Ключ SHA-256 учитывает имя пула, адрес, учётные данные, настройки и содержимое
+явно заданных CA/сертификатов/ключей; эти файлы ограничены 16 МиБ каждый. Сырой пароль
+в записи пула не хранится. При смене системного хранилища CA вызывайте
+Connection::clearPersistentPool(); активные аренды этот метод не закрывает.
+Connection::persistentPoolStats() возвращает idle/limit/hits/misses без секретов.
+ZTS использует отдельный пул каждого потока; завершение потока закрывает его записи.
+WebSocket не помещается в пул, поскольку PHP streams принадлежат запросу.
 
 ## Проверки без локального PHP
 
@@ -219,10 +381,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -Ver
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -Versions 8.3 -DebugBuild -Sanitizers address,undefined
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -Versions 8.5 -DebugBuild -Valgrind
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-matrix.ps1 -Versions 8.5 -DebugBuild -ProtonVersion 0.40.0
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-linux-release.ps1
 ```
 
 После сборки release-образа PHP 8.5 настоящий Artemis TLS/mTLS проверяется
-командой `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-tls-broker.ps1`.
+командой `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-tls-broker.ps1 -WebSocket`.
 Она создаёт отдельную сеть и тестовые сертификаты, проверяет обмен и отрицательные
 подключения, затем удаляет тестовый брокер. Счётчики этой проверки отделены от PHPT.
 
@@ -247,5 +410,7 @@ scripts/fuzz.sh запускает 100000 детерминированных м�
 artemis_transport.c — proactor; artemis_bindings.c — транспортный PHP API;
 artemis_message.c — кодек; artemis_values.c — типы/опции/совместимость;
 artemis_wire.c — независимая C99-проверка wire.
+artemis_failover.c — перебор серверов/восстановление; artemis_transaction.c — coordinator;
+artemis_websocket.c — WS/WSS driver; artemis_async.c — Operation; artemis_pool.c — пул.
 Результаты: [PLAN.md](PLAN.md), [матрица и границы проверки](TESTING.md),
 [измерения](benchmarks/README.md).

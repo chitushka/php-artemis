@@ -16,6 +16,13 @@ bool art_options_copy(zval *input, zval *output)
             zend_string_equals_literal(key, "keyFile") || zend_string_equals_literal(key, "keyPassword") ||
             zend_string_equals_literal(key, "peerName")) {
             valid = Z_TYPE_P(value) == IS_STRING && memchr(Z_STRVAL_P(value), '\0', Z_STRLEN_P(value)) == NULL;
+        } else if (zend_string_equals_literal(key, "webSocketPath")) {
+            size_t i;
+            valid = Z_TYPE_P(value) == IS_STRING && Z_STRLEN_P(value) > 0 && Z_STRLEN_P(value) <= 2048 && Z_STRVAL_P(value)[0] == '/';
+            if (valid) for (i = 0; i < Z_STRLEN_P(value); i++) {
+                unsigned char byte = (unsigned char) Z_STRVAL_P(value)[i];
+                if (byte < 0x21 || byte > 0x7e || byte == '#') { valid = false; break; }
+            }
         } else if (zend_string_equals_literal(key, "routingType")) {
             valid = Z_TYPE_P(value) == IS_STRING &&
                 (zend_string_equals_literal(Z_STR_P(value), "queue") || zend_string_equals_literal(Z_STR_P(value), "topic"));

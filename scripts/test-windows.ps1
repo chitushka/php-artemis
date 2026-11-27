@@ -22,7 +22,8 @@ if (!$InSdk) {
     $env:ARTEMIS_WINDOWS_PROTON = (Resolve-Path -LiteralPath $ProtonRoot).Path
     $env:ARTEMIS_WINDOWS_DEPS = (Resolve-Path -LiteralPath $DepsRoot).Path
     $env:ARTEMIS_WINDOWS_SKIP_BUILD = if ($SkipBuild) { '1' } else { '0' }
-    $directory = Join-Path $projectRoot '.codex/results/windows'
+    $directory = Join-Path $projectRoot ('.codex/results/windows/' + (Get-Date -Format yyyyMMddTHHmmss) + '-' + $PID)
+    $env:ARTEMIS_WINDOWS_RESULTS = $directory
     [void][IO.Directory]::CreateDirectory($directory)
     $task = Join-Path $directory 'matrix.cmd'
     $body = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%ARTEMIS_WINDOWS_SCRIPT%`" -InSdk`r`nexit /b %errorlevel%`r`n"

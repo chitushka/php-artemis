@@ -2,6 +2,11 @@
 $host = getenv('ARTEMIS_HOST') ?: 'broker';
 $directory = getenv('ARTEMIS_TLS_FIXTURES');
 $base = ['tls' => true, 'caFile' => "$directory/ca.crt", 'peerName' => 'localhost'];
+$transports = getenv('ARTEMIS_TEST_WSS') === '1' ? ['tcp', 'websocket'] : ['tcp'];
+$roundtrips = 0; $rejected = 0;
+foreach ($transports as $transport) {
+$base = ['tls' => true, 'caFile' => "$directory/ca.crt", 'peerName' => 'localhost'];
+if ($transport === 'websocket') $base['webSocketPath'] = '/';
 foreach ([5671 => $base, 5673 => $base + ['certFile' => "$directory/client.crt", 'keyFile' => "$directory/client.key"]] as $port => $settings) {
     $connection = new Artemis\Connection(5000, new Artemis\ConnectionOptions($settings));
     $connection->open($host, $port, 'artemis', 'artemis');
@@ -17,15 +22,18 @@ foreach ([5671 => $base, 5673 => $base + ['certFile' => "$directory/client.crt",
     $connection->poll(20);
     if ($receiver->receive(20) !== null) throw new RuntimeException('Подтверждённая доставка повторилась');
     $connection->close();
+    $roundtrips++;
 }
 foreach ([[5671, array_merge($base, ['peerName' => 'wrong.test'])],
-    [5671, array_merge($base, ['caFile' => "$directory/other.crt"])], [5673, $base]] as $case) {
+    [5671, array_merge($base, ['caFile' => "$directory/other.crt"])], [5673, $base], [5674, $base]] as $case) {
     $connection = new Artemis\Connection(3000, new Artemis\ConnectionOptions($case[1]));
     try {
         $connection->open($host, $case[0], 'artemis', 'artemis');
         throw new RuntimeException('Недоверенное TLS-подключение разрешено');
     } catch (Artemis\ConnectionException $expected) {
         if ($connection->isOpen()) throw new RuntimeException('Ошибочное соединение осталось открытым');
+        $rejected++;
     }
 }
-echo "Artemis TLS/mTLS: 2 round-trips, 3 rejected connections; passed\n";
+}
+echo "Artemis TLS/mTLS/WSS: $roundtrips round-trips, $rejected rejected connections; passed\n";

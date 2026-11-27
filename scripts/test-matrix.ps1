@@ -25,7 +25,8 @@ if ($ReuseDebugImages -and (!$DebugBuild -or $Zts -or $Sanitizers -ne '' -or $Pr
 if ($Valgrind -and $Sanitizers -ne '') { throw 'Valgrind and sanitizers require separate runs' }
 $mode = if ($DebugBuild) { 'debug' } else { 'release' }
 if ($Zts) { $mode += '-zts' }
-if ($Sanitizers -ne '') { $mode += '-sanitizer' }
+if ($Sanitizers -eq 'address,undefined') { $mode += '-asan-ubsan' }
+elseif ($Sanitizers -eq 'undefined') { $mode += '-ubsan' }
 if ($Valgrind) { $mode += '-valgrind' }
 $runId = (Get-Date -Format yyyyMMddTHHmmss) + '-' + $PID
 $runDirectory = Join-Path $projectRoot ".codex/results/upgrade/$runId"
@@ -81,7 +82,7 @@ try {
             '-e',"EXPECTED_PHP_DEBUG=$expectedDebug",'-e',"EXPECTED_PHP_ZTS=$expectedZts",
             '-v',"${directory}:/results",'-e','RESULTS_DIR=/results')
         if ($Valgrind) { $arguments += @('-e','VALGRIND=1') }
-        if ($Sanitizers -ne '') { $arguments += @('-e','USE_ZEND_ALLOC=0','-e','ZEND_DONT_UNLOAD_MODULES=1','-e','ASAN_OPTIONS=detect_leaks=1:abort_on_error=1') }
+        if ($Sanitizers -ne '') { $arguments += @('-e','USE_ZEND_ALLOC=0','-e','ZEND_DONT_UNLOAD_MODULES=1','-e','ASAN_OPTIONS=detect_leaks=1:abort_on_error=1','-e',"EXPECTED_SANITIZERS=$Sanitizers") }
         if ($ReuseDebugImages) { $arguments += @('-v',"${projectRoot}:/project:ro",$tag,'sh','/project/scripts/reuse-debug.sh') }
         else { $arguments += $tag }
         Write-Output "Testing $version $mode"

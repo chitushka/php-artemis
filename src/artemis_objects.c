@@ -78,6 +78,8 @@ zend_object *art_create(zend_class_entry *ce)
         if (!o->as.message) art_throw("Не удалось выделить сообщение Proton");
     } else if (ce == art_delivery_ce) {
         o->as.delivery = ecalloc(1, sizeof(*o->as.delivery));
+    } else if (ce == art_operation_ce) {
+        o->as.operation = ecalloc(1, sizeof(*o->as.operation));
     } else {
         o->as.endpoint = ecalloc(1, sizeof(*o->as.endpoint));
     }
@@ -87,13 +89,17 @@ zend_object *art_create(zend_class_entry *ce)
 void art_free(zend_object *object)
 {
     art_object *o = art_from_obj(object);
-    bool endpoint = object->ce == art_session_ce || object->ce == art_sender_ce || object->ce == art_receiver_ce;
+    bool endpoint = object->ce == art_session_ce || object->ce == art_sender_ce || object->ce == art_receiver_ce || object->ce == art_transaction_ce;
+    if (endpoint && o->as.endpoint->operation) art_endpoint_operation_free(o);
+    if (object->ce == art_transaction_ce) art_transaction_abandon(o);
     o->active = false;
     if (object->ce == art_message_ce) {
         if (o->as.message) pn_message_free(o->as.message);
         o->as.message = NULL;
     } else if (object->ce == art_connection_ce) {
         art_disconnect(o);
+    } else if (object->ce == art_operation_ce) {
+        art_operation_free(o);
     } else if (object->ce == art_delivery_ce && !Z_ISUNDEF(o->refs[ART_REF_PARENT])) {
         if (!o->as.delivery->settled) art_settle_delivery(o, PN_RELEASED);
     } else if (endpoint && !Z_ISUNDEF(o->refs[ART_REF_PARENT])) {
@@ -117,6 +123,8 @@ void art_free(zend_object *object)
     }
     if (endpoint) {
         if (o->as.endpoint->buffer) efree(o->as.endpoint->buffer);
+        if (o->as.endpoint->address) zend_string_release(o->as.endpoint->address);
+        if (o->as.endpoint->transaction_id) zend_string_release(o->as.endpoint->transaction_id);
         efree(o->as.endpoint); o->as.endpoint = NULL;
     } else if (object->ce == art_connection_ce) {
         efree(o->as.connection); o->as.connection = NULL;

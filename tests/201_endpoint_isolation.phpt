@@ -6,7 +6,7 @@
 <?php
 require __DIR__ . '/peer.inc';
 withPeer('close-link', function ($port) {
-    $c = new Artemis\Connection(1000); $c->open('127.0.0.1', $port);
+    $c = new Artemis\Connection(getenv('VALGRIND') === '1' ? 15000 : 1000); $c->open('127.0.0.1', $port);
     $s = $c->createSession(); $good = $s->createSender('good');
     try { $s->createSender('bad'); throw new RuntimeException('Ожидался отказ'); }
     catch (Artemis\Exception $e) {}

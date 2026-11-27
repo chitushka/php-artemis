@@ -1,5 +1,60 @@
 #ifndef ARTEMIS_ARGINFO_H
 #define ARTEMIS_ARGINFO_H
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(ai_persistent, 0, 2, Artemis\\Connection, 0)
+    ZEND_ARG_TYPE_INFO(0, poolName, IS_STRING, 0)
+    ZEND_ARG_TYPE_INFO(0, host, IS_STRING, 0)
+    ART_ARG_DEFAULT(port, IS_LONG, "5672")
+    ART_ARG_DEFAULT(username, IS_STRING, "\"\"")
+    ART_ARG_DEFAULT(password, IS_STRING, "\"\"")
+    ART_ARG_DEFAULT(timeoutMs, IS_LONG, "5000")
+#if PHP_VERSION_ID >= 80000
+    ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, options, Artemis\\ConnectionOptions, 1, "null")
+#else
+    ZEND_ARG_OBJ_INFO(0, options, Artemis\\ConnectionOptions, 1)
+#endif
+ZEND_END_ARG_INFO()
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(ai_send_async, 0, 1, Artemis\\Operation, 0)
+    ZEND_ARG_OBJ_INFO(0, message, Artemis\\Message, 0)
+ZEND_END_ARG_INFO()
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(ai_receive_async, 0, 0, Artemis\\Operation, 0)
+#if PHP_VERSION_ID >= 80000
+    ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, timeoutMs, IS_LONG, 1, "null")
+#else
+    ZEND_ARG_TYPE_INFO(0, timeoutMs, IS_LONG, 1)
+#endif
+ZEND_END_ARG_INFO()
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(ai_transaction, 0, 0, Artemis\\Transaction, 0)
+ZEND_END_ARG_INFO()
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(ai_transaction_send, 0, 2, IS_VOID, 0)
+    ZEND_ARG_OBJ_INFO(0, sender, Artemis\\Sender, 0)
+    ZEND_ARG_OBJ_INFO(0, message, Artemis\\Message, 0)
+ZEND_END_ARG_INFO()
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(ai_transaction_accept, 0, 1, IS_VOID, 0)
+    ZEND_ARG_OBJ_INFO(0, delivery, Artemis\\Delivery, 0)
+ZEND_END_ARG_INFO()
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(ai_connect, 0, 1, Artemis\\Connection, 0)
+    ZEND_ARG_TYPE_INFO(0, endpoints, IS_ARRAY, 0)
+    ART_ARG_DEFAULT(timeoutMs, IS_LONG, "5000")
+#if PHP_VERSION_ID >= 80000
+    ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, options, Artemis\\ConnectionOptions, 1, "null")
+#else
+    ZEND_ARG_OBJ_INFO(0, options, Artemis\\ConnectionOptions, 1)
+#endif
+    ART_ARG_DEFAULT(retry, IS_ARRAY, "[]")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(ai_recreate_session, 0, 1, Artemis\\Session, 0)
+    ZEND_ARG_OBJ_INFO(0, connection, Artemis\\Connection, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(ai_recreate_sender, 0, 1, Artemis\\Sender, 0)
+    ZEND_ARG_OBJ_INFO(0, session, Artemis\\Session, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(ai_recreate_receiver, 0, 1, Artemis\\Receiver, 0)
+    ZEND_ARG_OBJ_INFO(0, session, Artemis\\Session, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_INFO_EX(ai_connection, 0, 0, 0)
     ART_ARG_DEFAULT(timeoutMs, IS_LONG, "5000")
 #if PHP_VERSION_ID >= 80000

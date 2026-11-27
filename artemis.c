@@ -6,12 +6,20 @@ zend_class_entry *art_receiver_ce, *art_message_ce, *art_exception_ce, *art_time
 zend_class_entry *art_connection_error_ce, *art_link_error_ce, *art_delivery_error_ce;
 zend_class_entry *art_options_ce, *art_delivery_ce;
 zend_class_entry *art_value_ce;
+zend_class_entry *art_transaction_ce;
+zend_class_entry *art_operation_ce;
 zend_object_handlers art_handlers;
+ZEND_DECLARE_MODULE_GLOBALS(artemis)
 
 
 static const zend_function_entry art_connection_methods[] = {
     PHP_ME(Artemis_Connection, __construct, ai_connection, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Connection, open, ai_open, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Connection, connect, ai_connect, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+    PHP_ME(Artemis_Connection, persistent, ai_persistent, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+    PHP_ME(Artemis_Connection, release, ai_void, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Connection, clearPersistentPool, ai_void, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+    PHP_ME(Artemis_Connection, persistentPoolStats, ai_get_array, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
     PHP_ME(Artemis_Connection, close, ai_void, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Connection, isOpen, ai_bool, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Connection, createSession, ai_session, ZEND_ACC_PUBLIC)
@@ -23,6 +31,8 @@ static const zend_function_entry art_session_methods[] = {
     PHP_ME(Artemis_Endpoint, __construct, ai_private, ZEND_ACC_PRIVATE)
     PHP_ME(Artemis_Session, createSender, ai_sender, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Session, createReceiver, ai_receiver, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Session, recreate, ai_recreate_session, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Session, beginTransaction, ai_transaction, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Endpoint, close, ai_void, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
@@ -31,6 +41,8 @@ static const zend_function_entry art_sender_methods[] = {
     PHP_ME(Artemis_Endpoint, __construct, ai_private, ZEND_ACC_PRIVATE)
     PHP_ME(Artemis_Sender, send, ai_send, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Sender, sendBatch, ai_batch, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Sender, sendAsync, ai_send_async, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Sender, recreate, ai_recreate_sender, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Endpoint, close, ai_void, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
@@ -39,12 +51,32 @@ static const zend_function_entry art_receiver_methods[] = {
     PHP_ME(Artemis_Endpoint, __construct, ai_private, ZEND_ACC_PRIVATE)
     PHP_ME(Artemis_Receiver, receive, ai_receive, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Receiver, receiveDelivery, ai_delivery, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Receiver, receiveAsync, ai_receive_async, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Receiver, recreate, ai_recreate_receiver, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Endpoint, close, ai_void, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
 
 static const zend_function_entry art_options_methods[] = {
     PHP_ME(Artemis_ConnectionOptions, __construct, ai_options, ZEND_ACC_PUBLIC)
+    PHP_FE_END
+};
+
+static const zend_function_entry art_transaction_methods[] = {
+    PHP_ME(Artemis_Endpoint, __construct, ai_private, ZEND_ACC_PRIVATE)
+    PHP_ME(Artemis_Transaction, send, ai_transaction_send, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Transaction, accept, ai_transaction_accept, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Transaction, commit, ai_void, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Transaction, rollback, ai_void, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Transaction, isActive, ai_bool, ZEND_ACC_PUBLIC)
+    PHP_FE_END
+};
+
+static const zend_function_entry art_operation_methods[] = {
+    PHP_ME(Artemis_Endpoint, __construct, ai_private, ZEND_ACC_PRIVATE)
+    PHP_ME(Artemis_Operation, isComplete, ai_bool, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Operation, getResult, ai_get_node, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Operation, cancel, ai_void, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
 
@@ -120,6 +152,15 @@ static zend_class_entry *art_register(const char *name, size_t length, const zen
 
 #define ART_REGISTER(name, methods) art_register(name, sizeof(name) - 1, methods)
 
+#if PHP_VERSION_ID >= 80200
+/* Учётные данные скрываются и в стандартном PHP stack trace, а не только в текстах ошибок. */
+static void art_sensitive(zend_class_entry *ce, const char *name, uint32_t parameter)
+{
+    zend_function *function = zend_hash_str_find_ptr(&ce->function_table, name, strlen(name));
+    if (function) zend_add_parameter_attribute(function, parameter, ZSTR_KNOWN(ZEND_STR_SENSITIVEPARAMETER), 0);
+}
+#endif
+
 PHP_MINIT_FUNCTION(artemis)
 {
     zend_class_entry entry;
@@ -142,6 +183,8 @@ PHP_MINIT_FUNCTION(artemis)
     zend_declare_property_long(art_exception_ce, "outcome", sizeof("outcome") - 1, 0, ZEND_ACC_PUBLIC);
     zend_declare_property_bool(art_exception_ce, "outcomeUnknown", sizeof("outcomeUnknown") - 1, 0, ZEND_ACC_PUBLIC);
     zend_declare_property_null(art_exception_ce, "results", sizeof("results") - 1, ZEND_ACC_PUBLIC);
+    zend_declare_property_long(art_exception_ce, "attempts", sizeof("attempts") - 1, 0, ZEND_ACC_PUBLIC);
+    zend_declare_property_long(art_exception_ce, "endpointIndex", sizeof("endpointIndex") - 1, -1, ZEND_ACC_PUBLIC);
     INIT_CLASS_ENTRY(entry, "Artemis\\ConnectionException", NULL);
     art_connection_error_ce = zend_register_internal_class_ex(&entry, art_exception_ce);
     INIT_CLASS_ENTRY(entry, "Artemis\\LinkException", NULL);
@@ -156,6 +199,8 @@ PHP_MINIT_FUNCTION(artemis)
     art_receiver_ce = ART_REGISTER("Artemis\\Receiver", art_receiver_methods);
     art_message_ce = ART_REGISTER("Artemis\\Message", art_message_methods);
     art_delivery_ce = ART_REGISTER("Artemis\\Delivery", art_delivery_methods);
+    art_transaction_ce = ART_REGISTER("Artemis\\Transaction", art_transaction_methods);
+    art_operation_ce = ART_REGISTER("Artemis\\Operation", art_operation_methods);
     INIT_CLASS_ENTRY(entry, "Artemis\\ConnectionOptions", art_options_methods);
     art_options_ce = zend_register_internal_class(&entry);
     art_options_ce->ce_flags |= ZEND_ACC_FINAL;
@@ -171,6 +216,12 @@ PHP_MINIT_FUNCTION(artemis)
 #endif
     zend_declare_property_null(art_value_ce, "type", sizeof("type") - 1, ZEND_ACC_PRIVATE);
     zend_declare_property_null(art_value_ce, "value", sizeof("value") - 1, ZEND_ACC_PRIVATE);
+#if PHP_VERSION_ID >= 80200
+    art_sensitive(art_connection_ce, "open", 3);
+    art_sensitive(art_connection_ce, "connect", 0);
+    art_sensitive(art_connection_ce, "persistent", 4);
+    art_sensitive(art_options_ce, "__construct", 0);
+#endif
     return SUCCESS;
 }
 
@@ -194,6 +245,19 @@ PHP_RINIT_FUNCTION(artemis)
     return SUCCESS;
 }
 
+/* Сигнатура совпадает с callback модуля; параметр не скрывает глобальную переменную NTS. */
+static void ZEND_MODULE_GLOBALS_CTOR_N(artemis)(void *memory)
+{
+    zend_artemis_globals *state = memory;
+    memset(state, 0, sizeof(*state));
+}
+
+static void ZEND_MODULE_GLOBALS_DTOR_N(artemis)(void *memory)
+{
+    zend_artemis_globals *state = memory;
+    art_pool_clear(&state->pool, &state->pool_count);
+}
+
 zend_module_entry artemis_module_entry = {
     STANDARD_MODULE_HEADER,
     "artemis",
@@ -204,7 +268,11 @@ zend_module_entry artemis_module_entry = {
     NULL,
     PHP_MINFO(artemis),
     PHP_ARTEMIS_VERSION,
-    STANDARD_MODULE_PROPERTIES
+    PHP_MODULE_GLOBALS(artemis),
+    PHP_GINIT(artemis),
+    PHP_GSHUTDOWN(artemis),
+    NULL,
+    STANDARD_MODULE_PROPERTIES_EX
 };
 
 #ifdef COMPILE_DL_ARTEMIS

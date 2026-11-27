@@ -17,6 +17,10 @@ class Exception extends \Exception
     public $outcomeUnknown = false;
     /** @var array|null Частичные результаты sendBatch. */
     public $results;
+    /** @var int Число сетевых попыток Connection::connect(). */
+    public $attempts = 0;
+    /** @var int Индекс последнего сервера в endpoints; -1 до выбора. */
+    public $endpointIndex = -1;
 }
 /** Ошибка транспорта, подключения или состояния соединения. */
 class ConnectionException extends Exception {}
@@ -59,6 +63,30 @@ final class Connection
      * @return void
      */
     public function open(string $host, int $port = 5672, string $username = '', string $password = ''): void {}
+    /**
+     * @param array $endpoints Список 1–32 серверов: host, port, username, password.
+     * @param int $timeoutMs Таймаут каждой попытки и операций возвращённого соединения.
+     * @param ConnectionOptions|null $options Общая политика TLS/SASL и лимиты.
+     * @param array $retry maxAttempts (по умолчанию число серверов), initialBackoffMs=100,
+     * maxBackoffMs=1000, totalTimeoutMs=30000. См. README о допустимых повторах.
+     * @return Connection Новый объект; повторяются только сетевые подключения, никогда сообщения.
+     */
+    public static function connect(array $endpoints, int $timeoutMs = 5000, ?ConnectionOptions $options = null, array $retry = []): Connection {}
+    /**
+     * @param string $poolName Имя пула, 1–128 байтов.
+     * @param string $host Имя сервера. @param int $port Порт TCP/TLS.
+     * @param string $username Имя SASL. @param string $password Пароль SASL.
+     * @param int $timeoutMs Таймаут проверки аренды и последующих операций.
+     * @param ConnectionOptions|null $options Настройки; WebSocket в пул не принимается.
+     * @return Connection Аренда в текущем потоке; возврат только явным release после уничтожения потомков.
+     */
+    public static function persistent(string $poolName, string $host, int $port = 5672, string $username = '', string $password = '', int $timeoutMs = 5000, ?ConnectionOptions $options = null): Connection {}
+    /** @return void Возвращает очищенную persistent-аренду в пул; текущий объект закрывается. */
+    public function release(): void {}
+    /** @return void Закрывает свободные соединения пула текущего потока. */
+    public static function clearPersistentPool(): void {}
+    /** @return array Счётчики idle, limit, hits, misses без адресов и секретов. */
+    public static function persistentPoolStats(): array {}
     /** @return void Закрывает соединение; повторный вызов безопасен. */
     public function close(): void {}
     /** @return bool Локальное состояние, без проверки доступности сервера по сети. */
@@ -78,8 +106,29 @@ final class Session
     public function createSender(string $address): Sender {}
     /** @param string $address Адрес AMQP. @return Receiver Новый канал приёма. */
     public function createReceiver(string $address): Receiver {}
+    /** @param Connection $connection Новое открытое соединение. @return Session Независимая сессия без прежних доставок. */
+    public function recreate(Connection $connection): Session {}
+    /** @return Transaction Объявляет локальную транзакцию AMQP в этой сессии. */
+    public function beginTransaction(): Transaction {}
     /** @return void Закрывает сессию и запрещает дальнейшую работу её каналов. */
     public function close(): void {}
+}
+
+/** Локальная транзакция AMQP; уничтожение незавершённого объекта закрывает соединение для отката. */
+final class Transaction
+{
+    /** Создаётся исключительно методом Session::beginTransaction(). */
+    private function __construct() {}
+    /** @param Sender $sender Отправитель той же Session. @param Message $message Сообщение. @return void Ждёт предварительного outcome до commit. */
+    public function send(Sender $sender, Message $message): void {}
+    /** @param Delivery $delivery Доставка той же Session. @return void Подтверждение вступает в силу при commit. */
+    public function accept(Delivery $delivery): void {}
+    /** @return void Подтверждает отправки и доставки одной локальной транзакции. */
+    public function commit(): void {}
+    /** @return void Отменяет отправки и освобождает доставки для повторного приёма. */
+    public function rollback(): void {}
+    /** @return bool Локальное состояние транзакции. */
+    public function isActive(): bool {}
 }
 
 /** Отправитель удерживает сессию и соединение. */
@@ -89,11 +138,15 @@ final class Sender
     private function __construct() {}
     /** @param Message $message Сообщение до 16 МиБ в кодированном виде. @return void Ждёт ACCEPTED. */
     public function send(Message $message): void {}
+    /** @param Message $message Сообщение копируется в буфер операции. @return Operation Отправка без сетевого ожидания; продвигается poll. */
+    public function sendAsync(Message $message): Operation {}
     /**
      * @param Message[] $messages До 1024 сообщений; окно задаётся ConnectionOptions.
      * @return array Список outcome/conditionName в порядке входа; при исключении см. results.
      */
     public function sendBatch(array $messages): array {}
+    /** @param Session $session Сессия другого Connection. @return Sender Новый канал с прежним адресом и настройками нового Connection. */
+    public function recreate(Session $session): Sender {}
     /** @return void Закрывает канал отправки. */
     public function close(): void {}
 }
@@ -111,8 +164,25 @@ final class Receiver
     public function receive(?int $timeoutMs = null): ?Message {}
     /** @param int|null $timeoutMs Предел ожидания. @return Delivery|null Доставка без автоматического подтверждения. */
     public function receiveDelivery(?int $timeoutMs = null): ?Delivery {}
+    /** @param int|null $timeoutMs Предел ожидания. @return Operation Ручной приём: результат Delivery либо null при таймауте. */
+    public function receiveAsync(?int $timeoutMs = null): Operation {}
+    /** @param Session $session Сессия другого Connection. @return Receiver Новый канал с прежним адресом; старые Delivery не переносятся. */
+    public function recreate(Session $session): Receiver {}
     /** @return void Закрывает канал приёма. */
     public function close(): void {}
+}
+
+/** Неблокирующая операция; обслуживается poll и не вызывает пользовательские callbacks. */
+final class Operation
+{
+    /** Создаётся методами sendAsync/receiveAsync. */
+    private function __construct() {}
+    /** @return bool Готовность без сетевого ожидания. */
+    public function isComplete(): bool {}
+    /** @return Delivery|null Для приёма Delivery/null, для отправки null; сохранённая ошибка выбрасывается повторно. */
+    public function getResult() {}
+    /** @return void Отменяет ожидание; начатая отправка закрывает Connection с неизвестным исходом. */
+    public function cancel(): void {}
 }
 
 /** Неподтверждённая доставка удерживает получателя, соединение и сообщение. */

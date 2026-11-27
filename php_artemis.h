@@ -30,7 +30,7 @@ ZEND_TSRMLS_CACHE_EXTERN()
 
 extern zend_module_entry artemis_module_entry;
 #define phpext_artemis_ptr &artemis_module_entry
-#define PHP_ARTEMIS_VERSION "0.2.0"
+#define PHP_ARTEMIS_VERSION "0.3.0"
 
 #if PHP_VERSION_ID < 70400 || PHP_VERSION_ID >= 80600
 #error Поддерживаются только PHP 7.4 и PHP 8.0–8.5

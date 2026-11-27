@@ -9,6 +9,7 @@ jobs:
     env:
       ARTEMIS_HOST: ${{ vars.ARTEMIS_TEST_HOST }}
       ARTEMIS_PORT: ${{ vars.ARTEMIS_TEST_PORT }}
+      ARTEMIS_WS_PORT: ${{ vars.ARTEMIS_TEST_WS_PORT }}
       ARTEMIS_USER: ${{ secrets.ARTEMIS_TEST_USER }}
       ARTEMIS_PASSWORD: ${{ secrets.ARTEMIS_TEST_PASSWORD }}
     steps:

@@ -19,7 +19,9 @@ $mode = if ($DebugBuild) { 'Debug' } else { 'Release' }
 if ($Zts) { $mode += '_TS' }
 $outputDirectory = Join-Path $PhpSource "x64/$mode"
 $branch = Split-Path -Leaf $PhpSource
-$results = Join-Path $projectRoot ('.codex/results/windows/' + $branch + '-' + $mode)
+$resultsRoot = $env:ARTEMIS_WINDOWS_RESULTS
+if (!$resultsRoot) { $resultsRoot = Join-Path $projectRoot ('.codex/results/windows/' + (Get-Date -Format yyyyMMddTHHmmss) + '-' + $PID) }
+$results = Join-Path $resultsRoot ($branch + '-' + $mode)
 [void][IO.Directory]::CreateDirectory($results)
 $env:PATH = "$ProtonRoot\bin;$DepsRoot\bin;$env:PATH"
 
@@ -77,6 +79,7 @@ $env:MSYS2_ARG_CONV_EXCL = '*'
 $env:MSYS_NO_PATHCONV = '1'
 Invoke-Logged 'sh.exe' @((Join-Path $PSScriptRoot 'tls-fixtures.sh').Replace('\','/'),$fixtures.Replace('\','/')) 'tls.log'
 $env:ARTEMIS_PEER_PROGRAM = $peer
+$env:ARTEMIS_EXTENSION = $extension
 $env:ARTEMIS_TLS_FIXTURES = $fixtures
 $env:TEST_PHP_EXECUTABLE = $php
 $env:REPORT_EXIT_STATUS = '1'
@@ -84,7 +87,7 @@ $env:NO_INTERACTION = '1'
 $env:EXPECTED_PHP_DEBUG = if ($DebugBuild) { '1' } else { '0' }
 $env:EXPECTED_PHP_ZTS = if ($Zts) { '1' } else { '0' }
 $arguments = @('-n','-d',"extension=$extension")
-Invoke-Logged $php ($arguments + @((Join-Path $PSScriptRoot 'test-metadata.php'),$projectRoot,$extension)) 'metadata.txt'
+Invoke-Logged $php ($arguments + @((Join-Path $PSScriptRoot 'test-metadata.php'),(Join-Path $PhpSource 'ext/artemis'),$extension)) 'metadata.txt'
 Invoke-Logged $php @('-n',(Join-Path $PSScriptRoot 'api-signature.php')) 'stub.api'
 Invoke-Logged $php ($arguments + @((Join-Path $PSScriptRoot 'api-signature.php'))) 'native.api'
 Invoke-Logged $php @('-n',(Join-Path $PSScriptRoot 'api-signature.php'),'compare',"$results/stub.api","$results/native.api") 'api.txt'

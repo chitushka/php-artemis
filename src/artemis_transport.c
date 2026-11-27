@@ -48,7 +48,11 @@ bool art_require(art_object *object, art_object **connection)
         art_raise(art_link_error_ce, art_error_text(object), "state", object->condition ? ZSTR_VAL(object->condition) : NULL, 0, false);
         return false;
     }
-    if ((object->std.ce == art_sender_ce || object->std.ce == art_receiver_ce) &&
+    if ((object->std.ce == art_sender_ce || object->std.ce == art_receiver_ce) && object->as.endpoint->operation) {
+        art_raise(art_link_error_ce, "Канал занят незавершённой Operation", "busy", NULL, 0, false);
+        return false;
+    }
+    if ((object->std.ce == art_sender_ce || object->std.ce == art_receiver_ce || object->std.ce == art_transaction_ce) &&
         (!ART_OBJ(&object->refs[ART_REF_PARENT])->active || ART_OBJ(&object->refs[ART_REF_PARENT])->failed)) {
         art_throw("Сессия закрыта");
         return false;
@@ -134,9 +138,16 @@ int art_batch_progress(art_object *c, art_wait *w)
 
 void art_settle_delivery(art_object *delivery, uint64_t outcome)
 {
-    art_object *receiver = ART_OBJ(&delivery->refs[ART_REF_PARENT]);
-    art_object *c = ART_OBJ(&delivery->refs[ART_REF_ROOT]);
-    art_object *session = Z_ISUNDEF(receiver->refs[ART_REF_PARENT]) ? NULL : ART_OBJ(&receiver->refs[ART_REF_PARENT]);
+    art_object *receiver, *c, *session;
+    if (!delivery->as.delivery) return;
+    if (Z_ISUNDEF(delivery->refs[ART_REF_PARENT]) || Z_ISUNDEF(delivery->refs[ART_REF_ROOT])) {
+        delivery->as.delivery->delivery = NULL; delivery->as.delivery->settled = true;
+        delivery->as.delivery->settlement = outcome;
+        return;
+    }
+    receiver = ART_OBJ(&delivery->refs[ART_REF_PARENT]);
+    c = ART_OBJ(&delivery->refs[ART_REF_ROOT]);
+    session = Z_ISUNDEF(receiver->refs[ART_REF_PARENT]) ? NULL : ART_OBJ(&receiver->refs[ART_REF_PARENT]);
     if (c->active && c->as.connection && c->as.connection->connection && receiver->as.endpoint && receiver->as.endpoint->link && session && session->as.endpoint && session->as.endpoint->session && delivery->as.delivery->delivery) {
         pn_delivery_update(delivery->as.delivery->delivery, outcome);
         pn_delivery_settle(delivery->as.delivery->delivery);
@@ -182,6 +193,7 @@ int art_progress(art_object *c, art_wait *w)
                 art_throw("Не удалось создать отправку");
                 return -1;
             }
+            if (w->transaction_id && !art_transaction_state(w->delivery, w->transaction_id, 0)) return -1;
         }
         if (!w->advanced) {
             ssize_t sent = pn_link_send(o->as.endpoint->link, w->bytes + w->offset, w->size - w->offset);
@@ -200,7 +212,9 @@ int art_progress(art_object *c, art_wait *w)
         }
         if ((pn_delivery_remote_state(w->delivery) != 0 && pn_delivery_remote_state(w->delivery) != PN_RECEIVED) || pn_delivery_settled(w->delivery)) {
             uint64_t outcome = pn_delivery_remote_state(w->delivery);
-            if (outcome != PN_ACCEPTED) {
+            if (w->transaction_id && outcome == 0x34) outcome = art_transaction_outcome(w->delivery, w->transaction_id);
+            if (w->expected == 0x33 && outcome == 0x33 && !art_transaction_declared(w->delivery, &w->declared_id)) outcome = 0;
+            if (outcome != (w->expected ? w->expected : PN_ACCEPTED)) {
                 pn_condition_t *condition = pn_disposition_condition(pn_delivery_remote(w->delivery));
                 art_raise(art_delivery_error_ce, "Брокер отклонил доставку", "send",
                     pn_condition_get_name(condition), outcome, outcome == 0 || outcome == PN_RECEIVED);
@@ -257,6 +271,44 @@ int art_progress(art_object *c, art_wait *w)
     return 0;
 }
 
+/* Одинаковые события AMQP обрабатываются независимо от способа сетевого ввода-вывода. */
+void art_network_event(art_object *c, art_wait *w, pn_event_t *event)
+{
+    pn_event_type_t type = pn_event_type(event);
+    if (type == PN_TRANSPORT_ERROR) {
+        if (!(w->kind == ART_CLOSE && c->as.connection->remote_closed)) art_condition(c, pn_transport_condition(pn_event_transport(event)), "Ошибка транспорта");
+    } else if (type == PN_CONNECTION_REMOTE_CLOSE) {
+        c->as.connection->remote_closed = true;
+        if (w->kind != ART_CLOSE) art_condition(c, pn_connection_remote_condition(pn_event_connection(event)), "Соединение закрыто");
+        pn_connection_close(pn_event_connection(event));
+    } else if (type == PN_SESSION_REMOTE_CLOSE &&
+        (pn_session_state(pn_event_session(event)) & PN_LOCAL_CLOSED) == 0) {
+        art_object *session = pn_session_get_context(pn_event_session(event));
+        if (session) art_condition(session, pn_session_remote_condition(pn_event_session(event)), "Сессия закрыта");
+        pn_session_close(pn_event_session(event));
+    } else if ((type == PN_LINK_REMOTE_CLOSE || type == PN_LINK_REMOTE_DETACH) &&
+        (pn_link_state(pn_event_link(event)) & PN_LOCAL_CLOSED) == 0 &&
+        (pn_session_state(pn_link_session(pn_event_link(event))) & PN_LOCAL_CLOSED) == 0 &&
+        c->as.connection->connection != NULL && (pn_connection_state(c->as.connection->connection) & PN_LOCAL_CLOSED) == 0) {
+        art_object *link = pn_link_get_context(pn_event_link(event));
+        if (link) art_condition(link, pn_link_remote_condition(pn_event_link(event)), "Канал закрыт");
+        pn_link_close(pn_event_link(event));
+    } else if (type == PN_TRANSPORT_CLOSED) {
+        /* Proactor освободит всю иерархию после возврата пакета событий. */
+        size_t index;
+        art_operations_disconnect(c);
+        art_invalidate_endpoints(c);
+        if (w->kind == ART_SEND && w->delivery) { w->unknown = true; w->delivery = NULL; }
+        if (w->kind == ART_BATCH) for (index = 0; index < w->count; index++) w->items[index].delivery = NULL;
+        c->as.connection->connection = NULL;
+        if (w->kind != ART_CLOSE && !c->failed) {
+            c->failed = true;
+            c->error = zend_string_init("Транспорт AMQP закрыт", sizeof("Транспорт AMQP закрыт") - 1, 0);
+        }
+    }
+    if (type == PN_DELIVERY || type == PN_LINK_FLOW || type == PN_CONNECTION_REMOTE_OPEN || type == PN_LINK_REMOTE_CLOSE) w->activity = true;
+}
+
 /* Один таймер ограничивает всё ожидание, включая кредит и частичную передачу. */
 int art_pump(art_object *c, art_wait *w, zend_long timeout)
 {
@@ -264,6 +316,7 @@ int art_pump(art_object *c, art_wait *w, zend_long timeout)
     bool expired = false;
     uint64_t started = (uint64_t) pn_proactor_now_64();
     unsigned batches = 0;
+    if (c->as.connection->websocket) return art_websocket_pump(c, w, timeout);
     if (timeout > 0) pn_proactor_set_timeout(c->as.connection->proactor, (pn_millis_t) timeout);
     if (c->as.connection->connection != NULL) pn_connection_wake(c->as.connection->connection);
     while (!expired) {
@@ -283,37 +336,8 @@ int art_pump(art_object *c, art_wait *w, zend_long timeout)
                 uint64_t elapsed = (uint64_t) pn_proactor_now_64() - started;
                 expired = timeout > 0 && elapsed >= (uint64_t) timeout;
                 if (!expired && timeout > 0) pn_proactor_set_timeout(c->as.connection->proactor, (pn_millis_t) ((uint64_t) timeout - elapsed));
-            } else if (type == PN_TRANSPORT_ERROR) {
-                if (!(w->kind == ART_CLOSE && c->as.connection->remote_closed)) art_condition(c, pn_transport_condition(pn_event_transport(event)), "Ошибка транспорта");
-            } else if (type == PN_CONNECTION_REMOTE_CLOSE) {
-                c->as.connection->remote_closed = true;
-                if (w->kind != ART_CLOSE) art_condition(c, pn_connection_remote_condition(pn_event_connection(event)), "Соединение закрыто");
-                pn_connection_close(pn_event_connection(event));
-            } else if (type == PN_SESSION_REMOTE_CLOSE &&
-                (pn_session_state(pn_event_session(event)) & PN_LOCAL_CLOSED) == 0) {
-                art_object *session = pn_session_get_context(pn_event_session(event));
-                if (session) art_condition(session, pn_session_remote_condition(pn_event_session(event)), "Сессия закрыта");
-                pn_session_close(pn_event_session(event));
-            } else if ((type == PN_LINK_REMOTE_CLOSE || type == PN_LINK_REMOTE_DETACH) &&
-                (pn_link_state(pn_event_link(event)) & PN_LOCAL_CLOSED) == 0 &&
-                (pn_session_state(pn_link_session(pn_event_link(event))) & PN_LOCAL_CLOSED) == 0 &&
-                c->as.connection->connection != NULL && (pn_connection_state(c->as.connection->connection) & PN_LOCAL_CLOSED) == 0) {
-                art_object *link = pn_link_get_context(pn_event_link(event));
-                if (link) art_condition(link, pn_link_remote_condition(pn_event_link(event)), "Канал закрыт");
-                pn_link_close(pn_event_link(event));
-            } else if (type == PN_TRANSPORT_CLOSED) {
-                /* Proactor освободит всю иерархию после возврата пакета событий. */
-                size_t index;
-                art_invalidate_endpoints(c);
-                if (w->kind == ART_SEND && w->delivery) { w->unknown = true; w->delivery = NULL; }
-                if (w->kind == ART_BATCH) for (index = 0; index < w->count; index++) w->items[index].delivery = NULL;
-                c->as.connection->connection = NULL;
-                if (w->kind != ART_CLOSE && !c->failed) {
-                    c->failed = true;
-                    c->error = zend_string_init("Транспорт AMQP закрыт", sizeof("Транспорт AMQP закрыт") - 1, 0);
-                }
-            }
-            if (type == PN_DELIVERY || type == PN_LINK_FLOW || type == PN_CONNECTION_REMOTE_OPEN || type == PN_LINK_REMOTE_CLOSE) w->activity = true;
+
+            } else art_network_event(c, w, event);
         }
         result = art_progress(c, w);
         pn_proactor_done(c->as.connection->proactor, batch);
@@ -351,7 +375,9 @@ void art_invalidate_endpoints(art_object *c)
 
 void art_disconnect(art_object *c)
 {
+    art_operations_disconnect(c);
     art_invalidate_endpoints(c);
+    art_websocket_free(c);
     if (c->as.connection->proactor != NULL) {
         pn_proactor_free(c->as.connection->proactor);
         c->as.connection->proactor = NULL;

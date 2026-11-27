@@ -1,4 +1,5 @@
 * text=auto
+.gitattributes text eol=lf
 *.c text eol=lf
 *.h text eol=lf
 *.m4 text eol=lf
@@ -8,5 +9,7 @@
 *.inc text eol=lf
 *.md text eol=lf
 *.yaml text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
 *.ps1 text eol=lf
 Dockerfile text eol=lf

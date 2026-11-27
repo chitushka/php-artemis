@@ -11,7 +11,7 @@ preg_match_all('/^SKIP[^\r\n]*\[([^\]]+\.phpt)\][^\r\n]*/m', str_replace("\r", "
 foreach ($skips[1] as $file) {
     $name = basename($file);
     $allowed = ($name === '006_named_arguments.phpt' && PHP_VERSION_ID < 80000)
-        || ($name === '108_gc.phpt' && PHP_VERSION_ID >= 80200)
+        || (in_array($name, ['108_gc.phpt', '119_gc_pending.phpt'], true) && PHP_VERSION_ID >= 80200)
         || (getenv('ARTEMIS_TEST_OFFLINE') === '1' && preg_match('/^1\d\d_/', $name));
     if (!$allowed) { fwrite(STDERR, "Unexpected SKIP: $name\n"); exit(1); }
 }
