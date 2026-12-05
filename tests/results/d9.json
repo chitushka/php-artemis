@@ -1,0 +1,318 @@
+{
+  "date": "2026-12-05",
+  "step": "Д9",
+  "status": "incomplete",
+  "azure_emulator": {
+    "version": "1.1.2",
+    "sql_edge": "2.0.0",
+    "result": "PASS",
+    "transport": "TCP",
+    "sasl": "PLAIN",
+    "scenarios": [
+      "queue roundtrip/release/redelivery/accept",
+      "topic/subscription roundtrip/release/redelivery/accept"
+    ],
+    "cloud_acceptance": false
+  },
+  "source_sha256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+  "runs": [
+    {
+      "name": "7.4-release",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+        "ARTIFACT_SHA256": "0a670b208a0cc7125123cb09347503baa0fc02925c1414193020285afd8941dd"
+      },
+      "phpt": {
+        "passed": 45,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d9-matrix/7.4-release/phpt.log"
+    },
+    {
+      "name": "8.0-release",
+      "metadata": {
+        "PHP_VERSION": "8.0.30",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+        "ARTIFACT_SHA256": "2215838f7d488e80ae9e90e0d1f1727cc85678c3af1c47d3dfabe948616941a6"
+      },
+      "phpt": {
+        "passed": 46,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d9-matrix/8.0-release/phpt.log"
+    },
+    {
+      "name": "8.1-release",
+      "metadata": {
+        "PHP_VERSION": "8.1.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+        "ARTIFACT_SHA256": "e72574b584ed6ad9ff2a636a0f4dc5ca9adf1b486a33e44d15ddb0a4204a7db4"
+      },
+      "phpt": {
+        "passed": 46,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d9-matrix/8.1-release/phpt.log"
+    },
+    {
+      "name": "8.2-release",
+      "metadata": {
+        "PHP_VERSION": "8.2.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+        "ARTIFACT_SHA256": "8dc72e06c6bc1b5370a2796df969e6b9ba53389205fe7a44eba92f60a51c96c0"
+      },
+      "phpt": {
+        "passed": 44,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d9-matrix/8.2-release/phpt.log"
+    },
+    {
+      "name": "8.3-release",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+        "ARTIFACT_SHA256": "c8e1111d5ebf6b45f75aec4005adc3431b0a5d6e75ab9c7f6e45b1980519576e"
+      },
+      "phpt": {
+        "passed": 44,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d9-matrix/8.3-release/phpt.log"
+    },
+    {
+      "name": "8.4-release",
+      "metadata": {
+        "PHP_VERSION": "8.4.26",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+        "ARTIFACT_SHA256": "52fe52b598f3aaf1adf5ffc74a14c7b1bfb156bd1423bb0afe5a0db635fd5c0c"
+      },
+      "phpt": {
+        "passed": 44,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d9-matrix/8.4-release/phpt.log"
+    },
+    {
+      "name": "8.5-release",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+        "ARTIFACT_SHA256": "cb839b321479eebc4e789a87278b33619047c57ec06548dd9fa84c14f3d2a16f"
+      },
+      "phpt": {
+        "passed": 44,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d9-matrix/8.5-release/phpt.log"
+    },
+    {
+      "name": "8.3-debug",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+        "ARTIFACT_SHA256": "82cc49d363f824781397fa582706485a9b9aeb327d55f7dc13052d813be9f9b8"
+      },
+      "phpt": {
+        "passed": 44,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d9-final/phpt.log"
+    },
+    {
+      "name": "8.3-debug-valgrind",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "145f1b5a7fb11c8dbda01c93ddb65fa861bc9275446816981f6b6d4fbd394d2b",
+        "ARTIFACT_SHA256": "ec7987b44a3dac2ecca0a0f51325385b4355b944a722cea210dcd38904d4bed8"
+      },
+      "phpt": {
+        "passed": 44,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d9-valgrind/phpt.log"
+    }
+  ],
+  "broker_scenarios": [
+    {
+      "broker": "Artemis",
+      "version": "2.44.0",
+      "transport": "TLS",
+      "sasl": "PLAIN",
+      "result": "PASS",
+      "scenarios": [
+        "roundtrip",
+        "properties",
+        "release",
+        "redelivery",
+        "accept"
+      ]
+    },
+    {
+      "broker": "ActiveMQ Classic",
+      "version": "6.1.8",
+      "transport": "TLS",
+      "sasl": "PLAIN",
+      "result": "PASS",
+      "scenarios": [
+        "roundtrip",
+        "properties",
+        "release",
+        "redelivery",
+        "accept"
+      ]
+    },
+    {
+      "broker": "Qpid Broker-J",
+      "version": "10.0.1",
+      "transport": "TLS",
+      "sasl": "PLAIN",
+      "result": "PASS",
+      "scenarios": [
+        "roundtrip",
+        "properties",
+        "release",
+        "redelivery",
+        "accept"
+      ]
+    },
+    {
+      "broker": "RabbitMQ",
+      "version": "4.3",
+      "transport": "TLS",
+      "sasl": "PLAIN",
+      "result": "PASS",
+      "scenarios": [
+        "roundtrip",
+        "properties",
+        "release",
+        "redelivery",
+        "accept"
+      ]
+    },
+    {
+      "broker": "ActiveMQ Classic",
+      "version": "6.1.8",
+      "transport": "TCP",
+      "sasl": "ANONYMOUS",
+      "result": "PASS",
+      "scenarios": [
+        "roundtrip",
+        "properties",
+        "release",
+        "redelivery",
+        "accept"
+      ]
+    },
+    {
+      "broker": "Qpid Broker-J",
+      "version": "10.0.1",
+      "transport": "TCP",
+      "sasl": "ANONYMOUS",
+      "result": "PASS",
+      "scenarios": [
+        "roundtrip",
+        "properties",
+        "release",
+        "redelivery",
+        "accept"
+      ]
+    },
+    {
+      "broker": "RabbitMQ",
+      "version": "4.3",
+      "transport": "mTLS",
+      "sasl": "EXTERNAL",
+      "result": "PASS",
+      "scenarios": [
+        "roundtrip",
+        "properties",
+        "release",
+        "redelivery",
+        "accept"
+      ]
+    }
+  ],
+  "azure_cloud": {
+    "result": "NOT_RUN",
+    "reason": "Нет Azure subscription и авторизованного контекста",
+    "required": [
+      "TLS",
+      "WSS",
+      "SAS",
+      "Entra ID",
+      "CBS renewal",
+      "queue",
+      "topic/subscription",
+      "lock expiry",
+      "disconnect during settlement",
+      "restricted roles",
+      "wrong audience",
+      "expired token"
+    ]
+  },
+  "additional_capabilities": {
+    "transactions": "Не проверены на новых брокерах",
+    "dynamic_nodes": "Не проверены на новых брокерах",
+    "ws_wss": "Сохранены регрессии управляемого партнёра; Azure не проверен"
+  },
+  "notes": [
+    "Первый прогон 7.4 при одновременном запуске SQL имел таймаут отправки; после остановки SQL полный повтор прошёл",
+    "Windows и полная debug/ZTS/sanitizer-матрица Д13 в этот отчёт не включены"
+  ]
+}

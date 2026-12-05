@@ -1,0 +1,1 @@
+{"UserConfig":{"Namespaces":[{"Name":"sbemulatorns","Queues":[{"Name":"d9","Properties":{"LockDuration":"PT5S","MaxDeliveryCount":10,"DefaultMessageTimeToLive":"PT1H"}}],"Topics":[{"Name":"d9-topic","Subscriptions":[{"Name":"d9-subscription","Properties":{"LockDuration":"PT5S","MaxDeliveryCount":10,"DefaultMessageTimeToLive":"PT1H"}}]}]}],"Logging":{"Type":"Console"}}}

@@ -3,6 +3,37 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  brokers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+    env:
+      ARTEMIS_VERIFY_IMAGE: php-artemis-d9:${{ matrix.version }}
+      PHP_BRANCH: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build
+        shell: pwsh
+        run: |
+          $images = Get-Content -Raw docker/php-images.json | ConvertFrom-Json
+          docker build --target verify --build-arg "PHP_IMAGE=$($images.($env:PHP_BRANCH))" --build-arg PHP_DEBUG=no -t $env:ARTEMIS_VERIFY_IMAGE -f docker/Dockerfile .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exchange with four brokers
+        run: |
+          docker compose -p d9 -f docker/compose.brokers.yaml up -d artemis classic qpid rabbitmq
+          docker compose -p d9 -f docker/compose.brokers.yaml run --rm test
+      - if: always()
+        run: |
+          docker compose -p d9 -f docker/compose.brokers.yaml logs --no-color > brokers.log
+          docker compose -p d9 -f docker/compose.brokers.yaml down -v --remove-orphans
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: brokers-${{ matrix.version }}
+          path: brokers.log
   php:
     runs-on: ubuntu-24.04
     timeout-minutes: 60

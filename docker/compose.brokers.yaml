@@ -1,0 +1,54 @@
+services:
+  fixtures:
+    image: ${ARTEMIS_VERIFY_IMAGE:-php-artemis-verify:8.3-release-system}
+    volumes:
+      - ..:/project:ro
+      - d9-certificates:/fixtures
+    command: ["sh", "/project/docker/brokers/prepare.sh"]
+  artemis:
+    image: apache/activemq-artemis:2.44.0-alpine@sha256:1bce124d2324faeb1253e2db4bb68d64decf46412ecfd8d9ef46c08b1b4af5b4
+    entrypoint: ["bash", "/tls-broker-entrypoint.sh"]
+    environment:
+      JAVA_ARGS: "-Xms128M -Xmx256M -XX:ActiveProcessorCount=2"
+    volumes:
+      - d9-certificates:/fixtures:ro
+      - ./brokers/artemis.sh:/tls-broker-entrypoint.sh:ro
+    depends_on:
+      fixtures: {condition: service_completed_successfully}
+  classic:
+    image: apache/activemq-classic:6.1.8@sha256:015faf259d726f296be16ab9d6e0a97bc195dc321f1d68c931dfdff03e600d72
+    volumes:
+      - ./brokers/classic.xml:/opt/apache-activemq/conf/activemq.xml:ro
+      - d9-certificates:/fixtures:ro
+    depends_on:
+      fixtures: {condition: service_completed_successfully}
+  qpid:
+    image: apache/qpid-broker-j:10.0.1@sha256:c83474d08eb929b6bfb3927685fb8a556fc8888f893362bc285558a457262bbb
+    environment:
+      JAVA_OPTS: "-XX:ActiveProcessorCount=2"
+    volumes:
+      - ./brokers/qpid.json:/qpid-broker-j/work-override/config.json:ro
+      - d9-certificates:/fixtures:ro
+    depends_on:
+      fixtures: {condition: service_completed_successfully}
+  rabbitmq:
+    image: rabbitmq:4.3-alpine@sha256:b1f997f74103d08fc1f20a13890dc44fe6cfa51d528cf521b480ada988d3ffa5
+    environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
+    tmpfs:
+      - /var/lib/rabbitmq:uid=999,gid=999,mode=0700
+    volumes:
+      - ./brokers/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./brokers/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ./brokers/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - d9-certificates:/fixtures:ro
+    depends_on:
+      fixtures: {condition: service_completed_successfully}
+  test:
+    image: ${ARTEMIS_VERIFY_IMAGE:-php-artemis-verify:8.3-release-system}
+    volumes:
+      - ..:/project:ro
+      - d9-certificates:/fixtures:ro
+    command: ["sh", "/project/scripts/run-brokers.sh"]
+volumes:
+  d9-certificates:

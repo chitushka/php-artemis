@@ -110,6 +110,8 @@ int art_batch_progress(art_object *c, art_wait *w)
             if (pn_link_credit(w->object->as.endpoint->link) <= 0) break;
             if (!item->buffer) {
                 size_t limit = c->as.connection->max_message < c->as.connection->max_buffered ? c->as.connection->max_message : c->as.connection->max_buffered;
+                uint64_t remote_limit = pn_link_remote_max_message_size(w->object->as.endpoint->link);
+                if (remote_limit && remote_limit < limit) limit = (size_t) remote_limit;
                 if (!art_encode(item->message, limit, &item->buffer, &item->capacity, &item->length)) {
                     if (EG(exception)) zend_clear_exception();
                     item->invalid = true; item->done = true;
@@ -179,10 +181,20 @@ int art_progress(art_object *c, art_wait *w)
         return (pn_session_state(o->as.endpoint->session) & PN_REMOTE_ACTIVE) != 0;
     }
     if (w->kind == ART_LINK) {
-        return (pn_link_state(o->as.endpoint->link) & PN_REMOTE_ACTIVE) != 0;
+        if ((pn_link_state(o->as.endpoint->link) & PN_REMOTE_ACTIVE) == 0) return 0;
+        if ((pn_link_is_receiver(o->as.endpoint->link) && pn_link_remote_snd_settle_mode(o->as.endpoint->link) == PN_SND_SETTLED) ||
+            pn_link_remote_rcv_settle_mode(o->as.endpoint->link) != PN_RCV_FIRST) {
+            pn_link_close(o->as.endpoint->link); o->active = false;
+            art_raise(art_link_error_ce, "Брокер предложил несовместимый режим settlement", "open", NULL, 0, false); return -1;
+        }
+        return 1;
     }
     if (w->kind == ART_SEND) {
         if (w->delivery == NULL) {
+            uint64_t limit = pn_link_remote_max_message_size(o->as.endpoint->link);
+            if (limit && w->size > limit) {
+                art_raise(art_delivery_error_ce, "Сообщение превышает max-message-size удалённого канала", "send", NULL, 0, false); return -1;
+            }
             if (pn_link_credit(o->as.endpoint->link) <= 0) {
                 return 0;
             }

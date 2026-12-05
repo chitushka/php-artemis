@@ -69,6 +69,8 @@ void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_
     art_wait wait = {0};
     int length, result;
     bool websocket = art_option_string(c, "webSocketPath") != NULL;
+    const char *mechanism = art_option_string(c, "saslMechanism");
+    const char *hostname = art_option_string(c, "amqpHostname");
     uint64_t started = (uint64_t) pn_proactor_now_64();
     zend_long timeout;
     if (!art_string(host, false) || (username && !art_string(username, true)) ||
@@ -83,7 +85,14 @@ void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_
         art_throw("Соединение одноразовое: создайте новый объект Connection");
         return;
     }
-    if (username && ZSTR_LEN(username) && !art_option_bool(c, "tls") && !art_option_bool(c, "allowInsecureAuth")) {
+    if (!mechanism) mechanism = username && ZSTR_LEN(username) ? "PLAIN" : "ANONYMOUS";
+    if (strcmp(mechanism, "PLAIN") == 0 && (!username || !ZSTR_LEN(username))) {
+        art_throw("SASL PLAIN требует имя пользователя"); return;
+    }
+    if (strcmp(mechanism, "PLAIN") != 0 && ((username && ZSTR_LEN(username)) || (password && ZSTR_LEN(password)))) {
+        art_throw("Имя пользователя и пароль допустимы только для SASL PLAIN"); return;
+    }
+    if (strcmp(mechanism, "PLAIN") == 0 && !art_option_bool(c, "tls") && !art_option_bool(c, "allowInsecureAuth")) {
         art_raise(art_connection_error_ce, "SASL PLAIN без TLS требует allowInsecureAuth=true", "authentication", NULL, 0, false);
         return;
     }
@@ -109,7 +118,7 @@ void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_
     (void) snprintf(container, sizeof(container), "php-artemis-%p-%llu-%llu", (void *) c,
         (unsigned long long) pn_proactor_now_64(), (unsigned long long) ART_G(container_sequence));
     pn_connection_set_container(c->as.connection->connection, container);
-    pn_connection_set_hostname(c->as.connection->connection, ZSTR_VAL(host));
+    pn_connection_set_hostname(c->as.connection->connection, art_option(c, "amqpHostname") ? hostname : ZSTR_VAL(host));
     if (!websocket && !art_tls(c, transport, ZSTR_VAL(host))) {
         pn_transport_free(transport);
         pn_connection_free(c->as.connection->connection);
@@ -126,14 +135,12 @@ void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_
         art_throw("SASL недоступен в сборке Proton");
         return;
     }
-    if (username && ZSTR_LEN(username)) {
+    if (strcmp(mechanism, "PLAIN") == 0) {
         pn_connection_set_user(c->as.connection->connection, ZSTR_VAL(username));
         pn_connection_set_password(c->as.connection->connection, password ? ZSTR_VAL(password) : "");
-        pn_sasl_allowed_mechs(sasl, "PLAIN");
         pn_sasl_set_allow_insecure_mechs(sasl, art_option_bool(c, "tls") || art_option_bool(c, "allowInsecureAuth"));
-    } else {
-        pn_sasl_allowed_mechs(sasl, "ANONYMOUS");
     }
+    pn_sasl_allowed_mechs(sasl, mechanism);
     pn_transport_set_idle_timeout(transport, (pn_millis_t) art_option_long(c, "idleTimeoutMs", 30000));
     pn_connection_open(c->as.connection->connection);
     if (websocket) {
@@ -244,14 +251,72 @@ PHP_METHOD(Artemis_Endpoint, close)
 void art_create_link(INTERNAL_FUNCTION_PARAMETERS, bool sender)
 {
     zend_string *address = NULL;
-    ZEND_PARSE_PARAMETERS_START(1, 1)
+    zval *options = NULL;
+    ZEND_PARSE_PARAMETERS_START(1, 2)
         Z_PARAM_STR(address)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_ARRAY(options)
     ZEND_PARSE_PARAMETERS_END();
-    art_link_create(ZEND_THIS, address, sender, return_value);
+    art_link_create(ZEND_THIS, address, sender, options, return_value);
+}
+
+/* Проверенный снимок не удерживает изменяемые PHP-ссылки на настройки терминусов. */
+static bool art_link_options(zval *input, zval *output)
+{
+    zend_string *side, *key;
+    zval *fields, *value;
+    array_init(output);
+    if (!input) return true;
+    ZEND_HASH_FOREACH_STR_KEY_VAL(Z_ARRVAL_P(input), side, fields) {
+        zval row;
+        ZVAL_DEREF(fields);
+        if (!side || (!zend_string_equals_literal(side, "source") && !zend_string_equals_literal(side, "target")) || Z_TYPE_P(fields) != IS_ARRAY) goto invalid;
+        array_init(&row);
+        zend_hash_update(Z_ARRVAL_P(output), side, &row);
+        ZEND_HASH_FOREACH_STR_KEY_VAL(Z_ARRVAL_P(fields), key, value) {
+            bool valid = false;
+            zval copy;
+            ZVAL_DEREF(value);
+            if (!key) goto invalid;
+            if (zend_string_equals_literal(key, "address")) valid = Z_TYPE_P(value) == IS_STRING && Z_STRLEN_P(value) > 0 && Z_STRLEN_P(value) <= 65535 && !memchr(Z_STRVAL_P(value), '\0', Z_STRLEN_P(value));
+            else if (zend_string_equals_literal(key, "durability")) valid = Z_TYPE_P(value) == IS_LONG && Z_LVAL_P(value) >= 0 && Z_LVAL_P(value) <= 2;
+            else if (zend_string_equals_literal(key, "timeout")) valid = Z_TYPE_P(value) == IS_LONG && Z_LVAL_P(value) >= 0 && (uint64_t) Z_LVAL_P(value) <= UINT32_MAX;
+            else if (zend_string_equals_literal(key, "dynamic")) valid = Z_TYPE_P(value) == IS_TRUE || Z_TYPE_P(value) == IS_FALSE;
+            else if (zend_string_equals_literal(key, "expiryPolicy")) valid = Z_TYPE_P(value) == IS_STRING && (zend_string_equals_literal(Z_STR_P(value), "link-detach") || zend_string_equals_literal(Z_STR_P(value), "session-end") || zend_string_equals_literal(Z_STR_P(value), "connection-close") || zend_string_equals_literal(Z_STR_P(value), "never"));
+            else if (zend_string_equals_literal(key, "distributionMode")) valid = zend_string_equals_literal(side, "source") && Z_TYPE_P(value) == IS_STRING && (zend_string_equals_literal(Z_STR_P(value), "copy") || zend_string_equals_literal(Z_STR_P(value), "move"));
+            if (!valid) goto invalid;
+            ZVAL_COPY(&copy, value);
+            zend_hash_update(Z_ARRVAL(row), key, &copy);
+        } ZEND_HASH_FOREACH_END();
+    } ZEND_HASH_FOREACH_END();
+    return true;
+invalid:
+    art_throw("Недопустимый параметр source/target канала"); return false;
+}
+
+static bool art_link_terminus(pn_terminus_t *terminus, zval *options, const char *side)
+{
+    zend_string *key;
+    zval *value, *fields = zend_hash_str_find(Z_ARRVAL_P(options), side, strlen(side));
+    if (!fields) return true;
+    ZEND_HASH_FOREACH_STR_KEY_VAL(Z_ARRVAL_P(fields), key, value) {
+        int result = 0;
+        if (zend_string_equals_literal(key, "address")) result = pn_terminus_set_address(terminus, Z_STRVAL_P(value));
+        else if (zend_string_equals_literal(key, "durability")) result = pn_terminus_set_durability(terminus, (pn_durability_t) Z_LVAL_P(value));
+        else if (zend_string_equals_literal(key, "timeout")) result = pn_terminus_set_timeout(terminus, (pn_seconds_t) Z_LVAL_P(value));
+        else if (zend_string_equals_literal(key, "dynamic")) result = pn_terminus_set_dynamic(terminus, Z_TYPE_P(value) == IS_TRUE);
+        else if (zend_string_equals_literal(key, "distributionMode")) result = pn_terminus_set_distribution_mode(terminus, zend_string_equals_literal(Z_STR_P(value), "copy") ? PN_DIST_MODE_COPY : PN_DIST_MODE_MOVE);
+        else if (zend_string_equals_literal(key, "expiryPolicy")) {
+            pn_expiry_policy_t policy = zend_string_equals_literal(Z_STR_P(value), "link-detach") ? PN_EXPIRE_WITH_LINK : zend_string_equals_literal(Z_STR_P(value), "session-end") ? PN_EXPIRE_WITH_SESSION : zend_string_equals_literal(Z_STR_P(value), "connection-close") ? PN_EXPIRE_WITH_CONNECTION : PN_EXPIRE_NEVER;
+            result = pn_terminus_set_expiry_policy(terminus, policy);
+        }
+        if (result != 0) { art_throw("Не удалось настроить терминус канала"); return false; }
+    } ZEND_HASH_FOREACH_END();
+    return true;
 }
 
 /* Адрес сохраняется независимо от Proton, в том числе после уничтожения старого транспорта. */
-void art_link_create(zval *session, zend_string *address, bool sender, zval *output)
+void art_link_create(zval *session, zend_string *address, bool sender, zval *options, zval *output)
 {
     art_object *s = ART_OBJ(session), *c, *link;
     char name[80];
@@ -259,6 +324,7 @@ void art_link_create(zval *session, zend_string *address, bool sender, zval *out
     if (!art_string(address, false) || !art_require(s, &c)) return;
     object_init_ex(output, sender ? art_sender_ce : art_receiver_ce);
     link = ART_OBJ(output);
+    if (!art_link_options(options, &link->refs[ART_REF_PAYLOAD])) return;
     link->as.endpoint->address = zend_string_copy(address);
     ZVAL_COPY(&link->refs[ART_REF_PARENT], session);
     ZVAL_COPY(&link->refs[ART_REF_ROOT], &s->refs[ART_REF_PARENT]);
@@ -278,9 +344,11 @@ void art_link_create(zval *session, zend_string *address, bool sender, zval *out
     {
         const char *routing = art_option_string(c, "routingType");
         const char *capability = routing ? routing : "queue";
-        if (pn_data_put_symbol(pn_terminus_capabilities(sender ? pn_link_target(link->as.endpoint->link) : pn_link_source(link->as.endpoint->link)),
+        if (strcmp(capability, "neutral") != 0 && pn_data_put_symbol(pn_terminus_capabilities(sender ? pn_link_target(link->as.endpoint->link) : pn_link_source(link->as.endpoint->link)),
             pn_bytes(strlen(capability), capability)) != 0) { art_throw("Не удалось задать тип маршрутизации"); return; }
     }
+    if (!art_link_terminus(pn_link_source(link->as.endpoint->link), &link->refs[ART_REF_PAYLOAD], "source") ||
+        !art_link_terminus(pn_link_target(link->as.endpoint->link), &link->refs[ART_REF_PAYLOAD], "target")) return;
     pn_link_set_snd_settle_mode(link->as.endpoint->link, PN_SND_UNSETTLED);
     pn_link_set_context(link->as.endpoint->link, link);
     pn_link_set_rcv_settle_mode(link->as.endpoint->link, PN_RCV_FIRST);

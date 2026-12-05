@@ -5,6 +5,96 @@
 Полные сигнатуры и русский справочник методов: [artemis.stub.php](artemis.stub.php).
 Stub предназначен для IDE; не подключайте его вместе с расширением.
 
+## Совместимость брокеров — Д9
+
+Настройки соединения позволяют отделить адрес TCP, имя для проверки TLS и виртуальный
+хост AMQP. Старые вызовы сохраняют `routingType=queue` и выбор PLAIN при переданном
+пользователе, ANONYMOUS без пользователя. Нейтральный режим не объявляет capability
+`queue`/`topic`; адреса задаются по правилам конкретного брокера.
+
+```php
+$options = new Artemis\ConnectionOptions([
+    'tls' => true, 'caFile' => '/certs/ca.crt', 'peerName' => 'broker.example.org',
+    'amqpHostname' => 'my-vhost', 'routingType' => 'neutral', 'saslMechanism' => 'PLAIN',
+]);
+$c = new Artemis\Connection(5000, $options);
+$c->open('10.0.0.10', 5671, 'user', 'password');
+$s = $c->createSession();
+$receiver = $s->createReceiver('orders', ['source' => ['durability' => 0, 'expiryPolicy' => 'link-detach']]);
+$sender = $s->createSender('orders');
+$sender->send(new Artemis\Message('hello'));
+$delivery = $receiver->receiveDelivery(5000);
+if ($delivery !== null) { $delivery->accept(); $c->poll(100); }
+$c->close();
+```
+
+`amqpHostname` по умолчанию равен host из `open()`; пустая строка исключает поле
+hostname. TLS проверяет `peerName` либо сетевой host независимо от виртуального хоста.
+`saslMechanism` принимает `PLAIN`, `ANONYMOUS`, `EXTERNAL`; EXTERNAL требует TLS и
+пару `certFile`/`keyFile`. PLAIN без TLS требует прежнего `allowInsecureAuth=true`.
+Учётные данные не принимаются с явно выбранным ANONYMOUS/EXTERNAL.
+
+Второй аргумент фабрики канала — массив `source` и/или `target`. Для каждого
+терминуса доступны `address` (переопределение), `durability` (0/1/2),
+`expiryPolicy` (`link-detach`, `session-end`, `connection-close`, `never`),
+`timeout` (секунды uint32), `dynamic` (bool); для source также
+`distributionMode` (`move`/`copy`). Брокер должен поддерживать запрошенные возможности.
+Канал сохраняет независимый снимок этих параметров для `recreate()`.
+Failover переносит ConnectionOptions в каждую попытку; hostname, механизм SASL и
+маршрутизация входят в ключ persistent-пула. Кредит ограничен prefetch и maxUnsettled.
+Неподходящий settlement отклоняется при Attach, удалённый max-message-size соблюдается
+синхронной, пакетной и асинхронной отправкой до создания доставки.
+
+| Брокер стенда | AMQP hostname | Адрес очереди |
+| --- | --- | --- |
+| Artemis 2.44.0 | broker | d9 |
+| ActiveMQ Classic 6.1.8 | d9 | queue://d9 |
+| Qpid Broker-J 10.0.1 | d9 | d9 |
+| RabbitMQ 4.3 | vhost:d9 | /queues/d9 |
+
+Воспроизводимые локальные стенды с отдельными конфигурациями и закреплёнными digest:
+
+```sh
+docker build --target verify --build-arg PHP_DEBUG=no -t php-artemis-verify:8.3-release-system -f docker/Dockerfile .
+docker compose -p artemis-d9-brokers -f docker/compose.brokers.yaml up -d artemis classic qpid rabbitmq
+docker compose -p artemis-d9-brokers -f docker/compose.brokers.yaml run --rm test
+docker compose -p artemis-d9-brokers -f docker/compose.brokers.yaml down -v
+```
+
+Стенды не публикуют порты на хост. Учётные данные `test/test`, `artemis/artemis`
+и общедоступные ключи volume предназначены исключительно для тестов.
+
+### Azure Service Bus
+
+Для облака нужны существующая Azure subscription и права на создание ресурсов/RBAC.
+Endpoint: `<namespace>.servicebus.windows.net`, порт TLS 5671; для WSS — порт 443 и
+`webSocketPath='/$servicebus/websocket'`. peerName и amqpHostname должны соответствовать
+пространству имён. Отправка в топик использует его имя, получение из подписки —
+`<topic>/Subscriptions/<subscription>`. `receiveDelivery()` использует Peek-Lock.
+
+При SASL PLAIN передаются имя политики и её ключ (локальная аутентификация должна быть
+разрешена). Для CBS задайте явно `saslMechanism=ANONYMOUS`, `routingType=neutral`, TLS.
+После `open()` и до открытия канала ресурса вызовите:
+
+```php
+$c->putToken('sb://example.servicebus.windows.net/orders', $sasToken,
+    'servicebus.windows.net:sastoken', $expiresAt);
+// Для Entra ID: type = 'jwt', token — полученный приложением access token.
+```
+
+`expiresAt` — секунды Unix. Приложение получает новый токен и повторяет `putToken()`
+до истечения срока: скрытого потока и автоматического получения токенов нет.
+После failover авторизация выполняется заново. Метод проверяет correlation-id и код
+ответа CBS 2xx; отказ/неопределённый ответ закрывает соединение. Соединения, на которых
+вызывался CBS, при `release()` закрываются: токены не переходят следующей аренде.
+
+Локальный профиль: `docker/compose.servicebus.yaml` (эмулятор 1.1.2 и SQL Edge 2.0.0,
+закреплены digest). Он запускает Microsoft-образы с ACCEPT_EULA=Y; условия лицензий
+применяются к использованию этих образов. Команды запуска аналогичны предыдущим:
+`up -d sql servicebus`, затем `run --rm test` и `down -v` с этим compose-файлом.
+Эмулятор проверяется отдельно от облака: он не поддерживает WSS и Entra ID.
+Фактические результаты и оставшиеся условия закрытия Д9 приведены в [TESTING.md](TESTING.md).
+
 ## Сборка
 
 Нужны PHP 7.4 либо 8.0–8.5 с соответствующими заголовками, phpize/php-config,

@@ -37,7 +37,7 @@ static void send_message(peer *p, pn_link_t *link)
 {
     char tag[32];
     pn_delivery_t *delivery;
-    if (pn_link_credit(link) < 1 || p->phase != 0) return;
+    if (pn_link_credit(link) < 1 || p->phase != 0 || p->size == 0) return;
     (void) snprintf(tag, sizeof(tag), "%u", ++p->sequence);
     delivery = pn_delivery(link, pn_dtag(tag, strlen(tag)));
     if (!delivery) exit(2);
@@ -79,6 +79,7 @@ static void handle(peer *p, pn_event_t *event)
             break;
         }
         case PN_CONNECTION_REMOTE_OPEN:
+            if (strcmp(p->mode, "neutral") == 0 && (!pn_connection_remote_hostname(connection) || strcmp(pn_connection_remote_hostname(connection), "test-vhost") != 0)) exit(2);
             pn_connection_set_container(connection, "artemis-test-peer");
             pn_connection_open(connection);
             if (strcmp(p->mode, "deny-open") == 0) {
@@ -93,9 +94,18 @@ static void handle(peer *p, pn_event_t *event)
             const char *address = pn_link_is_receiver(link)
                 ? pn_terminus_get_address(pn_link_remote_target(link))
                 : pn_terminus_get_address(pn_link_remote_source(link));
+            if (strcmp(p->mode, "neutral") == 0) {
+                pn_terminus_t *terminus = pn_link_is_receiver(link) ? pn_link_remote_target(link) : pn_link_remote_source(link);
+                if (!address || strcmp(address, "overridden") != 0 || pn_data_size(pn_terminus_capabilities(terminus)) != 0 ||
+                    pn_terminus_get_durability(terminus) != PN_CONFIGURATION || pn_terminus_get_expiry_policy(terminus) != PN_EXPIRE_NEVER ||
+                    pn_terminus_get_timeout(terminus) != 17 || pn_terminus_is_dynamic(terminus)) exit(2);
+            }
             (void) pn_terminus_copy(pn_link_source(link), pn_link_remote_source(link));
             (void) pn_terminus_copy(pn_link_target(link), pn_link_remote_target(link));
+            if (strcmp(p->mode, "settled") == 0) pn_link_set_snd_settle_mode(link, PN_SND_SETTLED);
+            if (strcmp(p->mode, "small-limit") == 0) pn_link_set_max_message_size(link, 64);
             pn_link_open(link);
+            if (strncmp(p->mode, "tls-cbs", 7) == 0 && pn_link_is_sender(link)) p->sender = link;
             if (strcmp(p->mode, "drop-link") == 0) {
                 pn_proactor_disconnect(p->proactor, NULL);
             } else if (strcmp(p->mode, "close-link") == 0 && address && strcmp(address, "bad") == 0) {
@@ -119,7 +129,7 @@ static void handle(peer *p, pn_event_t *event)
                     size_t count = pending < sizeof(buffer) ? pending : sizeof(buffer);
                     ssize_t received = pn_link_recv(link, buffer, count);
                     if (received <= 0) exit(2);
-                    if (strcmp(p->mode, "interop") == 0 || strncmp(p->mode, "tx-", 3) == 0) {
+                    if (strcmp(p->mode, "interop") == 0 || strncmp(p->mode, "tx-", 3) == 0 || strncmp(p->mode, "tls-cbs", 7) == 0) {
                         if ((size_t) received > sizeof(p->incoming) - p->incoming_length) exit(2);
                         memcpy(p->incoming + p->incoming_length, buffer, (size_t) received);
                         p->incoming_length += (size_t) received;
@@ -129,6 +139,28 @@ static void handle(peer *p, pn_event_t *event)
                 if (strcmp(p->mode, "drop") == 0 || strcmp(p->mode, "unknown") == 0) {
                     pn_proactor_disconnect(p->proactor, NULL);
                 } else if (!pn_delivery_partial(delivery)) {
+                    if (strncmp(p->mode, "tls-cbs", 7) == 0) {
+                        pn_message_t *request = pn_message(), *reply = pn_message();
+                        pn_data_t *body, *properties;
+                        pn_atom_t correlation;
+                        if (!request || !reply || pn_message_decode(request, p->incoming, p->incoming_length) != 0) exit(2);
+                        body = pn_message_body(request); pn_data_rewind(body);
+                        if (!pn_data_next(body) || pn_data_type(body) != PN_STRING || pn_data_get_string(body).size != 10 ||
+                            memcmp(pn_data_get_string(body).start, "test-token", 10) != 0 || !pn_message_get_reply_to(request)) exit(2);
+                        correlation = pn_message_get_id(request);
+                        if (strcmp(p->mode, "tls-cbs-correlation") == 0) correlation.u.as_bytes = pn_bytes(5, "wrong");
+                        if (pn_message_set_correlation_id(reply, correlation) != 0) exit(2);
+                        properties = pn_message_properties(reply);
+                        if (pn_data_put_map(properties) != 0 || !pn_data_enter(properties) || pn_data_put_string(properties, pn_bytes(11, "status-code")) != 0 ||
+                            pn_data_put_int(properties, strcmp(p->mode, "tls-cbs-denied") == 0 ? 401 : 202) != 0 || !pn_data_exit(properties)) exit(2);
+                        p->size = sizeof(p->encoded);
+                        if (pn_message_encode(reply, p->encoded, &p->size) != 0) exit(2);
+                        pn_message_free(request); pn_message_free(reply); p->incoming_length = 0;
+                        pn_delivery_update(delivery, PN_ACCEPTED); pn_delivery_settle(delivery);
+                        p->phase = 0;
+                        if (p->sender) send_message(p, p->sender);
+                        break;
+                    }
                     if (strncmp(p->mode, "tx-", 3) == 0) {
                         pn_message_t *command = pn_message();
                         pn_data_t *body, *state;
@@ -272,6 +304,7 @@ int main(int argc, char **argv)
         p.size += sizeof(section) - 1;
     }
     pn_message_free(message);
+    if (strncmp(p.mode, "tls-cbs", 7) == 0) p.size = 0;
     pn_proactor_listen(p.proactor, pn_listener(), "127.0.0.1:0", 8);
     for (;;) {
         pn_event_batch_t *batch = pn_proactor_wait(p.proactor);

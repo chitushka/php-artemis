@@ -24,6 +24,7 @@ static const zend_function_entry art_connection_methods[] = {
     PHP_ME(Artemis_Connection, isOpen, ai_bool, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Connection, createSession, ai_session, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Connection, poll, ai_poll, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Connection, putToken, ai_put_token, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
 

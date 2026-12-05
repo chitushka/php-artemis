@@ -6,7 +6,7 @@ TLS проверяет CA, имя и срок сертификата; mTLS пр�
 <?php
 require __DIR__ . '/peer.inc';
 $dir = getenv('ARTEMIS_TLS_FIXTURES');
-$base = ['tls' => true, 'caFile' => "$dir/ca.crt", 'peerName' => 'localhost'];
+$base = ['tls' => true, 'caFile' => "$dir/ca.crt", 'peerName' => 'localhost', 'amqpHostname' => 'independent-vhost'];
 foreach ([['tls', $base], ['tls-mtls', $base + ['certFile' => "$dir/client.crt", 'keyFile' => "$dir/client.key"]]] as $case) {
     withPeer($case[0], function ($port) use ($case) {
         $c = new Artemis\Connection(getenv('VALGRIND') === '1' ? 15000 : 1500, new Artemis\ConnectionOptions($case[1]));

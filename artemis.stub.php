@@ -34,7 +34,7 @@ class TimeoutException extends Exception {}
 /** Проверенные параметры подключения; соединение копирует их при создании. */
 final class ConnectionOptions
 {
-    /** @param array $values TLS, политика SASL, routingType и лимиты; см. README. */
+    /** @param array $values TLS, amqpHostname, saslMechanism, routingType и лимиты; см. README. */
     public function __construct(array $values = []) {}
 }
 
@@ -95,6 +95,15 @@ final class Connection
     public function createSession(): Session {}
     /** @param int $timeoutMs Ожидание событий; ноль означает неблокирующий проход. @return bool Были сетевые события. */
     public function poll(int $timeoutMs = 0): bool {}
+    /**
+     * Передаёт или обновляет SAS/JWT через $cbs до открытия канала ресурса.
+     * @param string $audience URI ресурса, которому выдаются права.
+     * @param string $token Токен; в диагностику не включается.
+     * @param string $type jwt или servicebus.windows.net:sastoken.
+     * @param int $expiresAt Срок действия в секундах Unix; обновить повторным вызовом до истечения.
+     * @return void Успех требует коррелированного ответа CBS с кодом 2xx.
+     */
+    public function putToken(string $audience, string $token, string $type, int $expiresAt): void {}
 }
 
 /** Сессия удерживает соединение до уничтожения всех своих каналов. */
@@ -102,10 +111,10 @@ final class Session
 {
     /** Создаётся исключительно фабрикой Connection::createSession(). */
     private function __construct() {}
-    /** @param string $address Адрес AMQP. @return Sender Новый канал отправки. */
-    public function createSender(string $address): Sender {}
-    /** @param string $address Адрес AMQP. @return Receiver Новый канал приёма. */
-    public function createReceiver(string $address): Receiver {}
+    /** @param string $address Адрес AMQP. @param array $options Параметры source/target из README. @return Sender Новый канал отправки. */
+    public function createSender(string $address, array $options = []): Sender {}
+    /** @param string $address Адрес AMQP. @param array $options Параметры source/target из README. @return Receiver Новый канал приёма. */
+    public function createReceiver(string $address, array $options = []): Receiver {}
     /** @param Connection $connection Новое открытое соединение. @return Session Независимая сессия без прежних доставок. */
     public function recreate(Connection $connection): Session {}
     /** @return Transaction Объявляет локальную транзакцию AMQP в этой сессии. */

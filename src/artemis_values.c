@@ -14,7 +14,7 @@ bool art_options_copy(zval *input, zval *output)
             valid = Z_TYPE_P(value) == IS_TRUE || Z_TYPE_P(value) == IS_FALSE;
         } else if (zend_string_equals_literal(key, "caFile") || zend_string_equals_literal(key, "certFile") ||
             zend_string_equals_literal(key, "keyFile") || zend_string_equals_literal(key, "keyPassword") ||
-            zend_string_equals_literal(key, "peerName")) {
+            zend_string_equals_literal(key, "peerName") || zend_string_equals_literal(key, "amqpHostname")) {
             valid = Z_TYPE_P(value) == IS_STRING && memchr(Z_STRVAL_P(value), '\0', Z_STRLEN_P(value)) == NULL;
         } else if (zend_string_equals_literal(key, "webSocketPath")) {
             size_t i;
@@ -25,7 +25,12 @@ bool art_options_copy(zval *input, zval *output)
             }
         } else if (zend_string_equals_literal(key, "routingType")) {
             valid = Z_TYPE_P(value) == IS_STRING &&
-                (zend_string_equals_literal(Z_STR_P(value), "queue") || zend_string_equals_literal(Z_STR_P(value), "topic"));
+                (zend_string_equals_literal(Z_STR_P(value), "queue") || zend_string_equals_literal(Z_STR_P(value), "topic") ||
+                 zend_string_equals_literal(Z_STR_P(value), "neutral"));
+        } else if (zend_string_equals_literal(key, "saslMechanism")) {
+            valid = Z_TYPE_P(value) == IS_STRING &&
+                (zend_string_equals_literal(Z_STR_P(value), "PLAIN") || zend_string_equals_literal(Z_STR_P(value), "ANONYMOUS") ||
+                 zend_string_equals_literal(Z_STR_P(value), "EXTERNAL"));
         } else if (zend_string_equals_literal(key, "idleTimeoutMs")) {
             valid = Z_TYPE_P(value) == IS_LONG && Z_LVAL_P(value) >= 0 && Z_LVAL_P(value) <= INT_MAX;
         } else if (zend_string_equals_literal(key, "maxMessageBytes")) {
@@ -51,6 +56,12 @@ bool art_options_copy(zval *input, zval *output)
                 zend_hash_str_exists(Z_ARRVAL_P(output), "peerName", sizeof("peerName") - 1)))) {
             art_throw("Параметры сертификатов требуют tls=true; certFile и keyFile задаются вместе");
             return false;
+        }
+        {
+            zval *mechanism = zend_hash_str_find(Z_ARRVAL_P(output), "saslMechanism", sizeof("saslMechanism") - 1);
+            if (mechanism && zend_string_equals_literal(Z_STR_P(mechanism), "EXTERNAL") && (!enabled || !cert)) {
+                art_throw("SASL EXTERNAL требует TLS и клиентский сертификат"); return false;
+            }
         }
     }
     return true;

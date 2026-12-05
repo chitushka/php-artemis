@@ -13,6 +13,6 @@ if test "$PHP_ARTEMIS" != "no"; then
   AC_CHECK_HEADERS([proton/proactor.h], [], [AC_MSG_ERROR([Не найдены заголовки Proton])])
   CPPFLAGS="$artemis_saved_CPPFLAGS"
   PHP_SUBST([ARTEMIS_SHARED_LIBADD])
-  PHP_NEW_EXTENSION([artemis], [artemis.c src/artemis_objects.c src/artemis_values.c src/artemis_transport.c src/artemis_bindings.c src/artemis_failover.c src/artemis_transaction.c src/artemis_websocket.c src/artemis_async.c src/artemis_pool.c src/artemis_message.c src/artemis_wire.c], [$ext_shared],, [-DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -std=c99 -Wall -Wextra -Werror])
+  PHP_NEW_EXTENSION([artemis], [artemis.c src/artemis_objects.c src/artemis_values.c src/artemis_transport.c src/artemis_bindings.c src/artemis_cbs.c src/artemis_failover.c src/artemis_transaction.c src/artemis_websocket.c src/artemis_async.c src/artemis_pool.c src/artemis_message.c src/artemis_wire.c], [$ext_shared],, [-DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -std=c99 -Wall -Wextra -Werror])
   PHP_ADD_MAKEFILE_FRAGMENT
 fi

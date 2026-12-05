@@ -66,6 +66,7 @@ typedef struct {
     size_t max_unsettled, max_message, max_properties, max_buffered;
     int prefetch;
     bool persistent;
+    bool cbs_used;
     unsigned char pool_id[32];
 } art_connection_state;
 
@@ -211,7 +212,7 @@ void art_disconnect(art_object *c);
 void art_connection_init(art_object *o, zend_long timeout, zval *options);
 void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_string *username, zend_string *password);
 void art_session_create(zval *connection, zval *output);
-void art_link_create(zval *session, zend_string *address, bool sender, zval *output);
+void art_link_create(zval *session, zend_string *address, bool sender, zval *options, zval *output);
 void art_invalidate_endpoints(art_object *c);
 bool art_transaction_state(pn_delivery_t *delivery, zend_string *id, uint64_t outcome);
 uint64_t art_transaction_outcome(pn_delivery_t *delivery, zend_string *id);
@@ -240,6 +241,7 @@ void art_set_identifier(INTERNAL_FUNCTION_PARAMETERS, bool correlation);
 void art_get_identifier(INTERNAL_FUNCTION_PARAMETERS, bool correlation);
 bool art_encode(pn_message_t *message, size_t limit, char **buffer, size_t *capacity, size_t *length);
 PHP_METHOD(Artemis_Connection, __construct);
+PHP_METHOD(Artemis_Connection, putToken);
 PHP_METHOD(Artemis_Connection, open);
 PHP_METHOD(Artemis_Connection, connect);
 PHP_METHOD(Artemis_Connection, persistent);

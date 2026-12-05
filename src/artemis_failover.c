@@ -229,7 +229,8 @@ static void art_recreate_link(INTERNAL_FUNCTION_PARAMETERS, bool sender)
     if (!next) return;
     if (old == next) { art_throw("Восстановление канала требует нового Connection"); return; }
     if (!o->as.endpoint->address) { art_throw("Канал не имеет сохранённого адреса"); return; }
-    art_link_create(session, o->as.endpoint->address, sender, return_value);
+    art_link_create(session, o->as.endpoint->address, sender,
+        Z_ISUNDEF(o->refs[ART_REF_PAYLOAD]) ? NULL : &o->refs[ART_REF_PAYLOAD], return_value);
 }
 
 /** Восстанавливает адрес отправителя в новой сессии; сообщения не переотправляются. */

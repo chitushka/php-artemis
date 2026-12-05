@@ -1,0 +1,27 @@
+services:
+  sql:
+    image: mcr.microsoft.com/azure-sql-edge:2.0.0@sha256:52605ea3251cbc4a7e03eccd458e775ae8a626a3afb4019bec66520a81e78170
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "D9-Local-Sql-Password!42"
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "512"
+    mem_limit: 1536m
+  servicebus:
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:1.1.2@sha256:353913ece3d9124cebd40f4b91d00dd197846b8cf86eae9a4790698709c64a1d
+    environment:
+      ACCEPT_EULA: "Y"
+      SQL_SERVER: sql
+      MSSQL_SA_PASSWORD: "D9-Local-Sql-Password!42"
+      SQL_WAIT_INTERVAL: "30"
+    volumes:
+      - ./brokers/servicebus.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
+    depends_on: [sql]
+    mem_limit: 1g
+  test:
+    image: ${ARTEMIS_VERIFY_IMAGE:-php-artemis-verify:8.3-release-system}
+    volumes:
+      - ..:/project:ro
+    environment:
+      ARTEMIS_SERVICEBUS_EMULATOR: "1"
+    command: ["sh", "/project/scripts/run-brokers.sh"]

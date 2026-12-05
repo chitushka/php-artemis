@@ -73,7 +73,8 @@ static bool art_pool_id(art_object *c, zend_string *name, zend_string *host, zen
     zend_string *username, zend_string *password, unsigned char output[32])
 {
     static const char *names[] = { "tls", "caFile", "certFile", "keyFile", "keyPassword", "peerName", "allowInsecureAuth",
-        "idleTimeoutMs", "maxMessageBytes", "maxProperties", "prefetch", "maxUnsettled", "maxBufferedBytes", "routingType" };
+        "idleTimeoutMs", "maxMessageBytes", "maxProperties", "prefetch", "maxUnsettled", "maxBufferedBytes", "routingType",
+        "amqpHostname", "saslMechanism" };
     PHP_SHA256_CTX hash;
     size_t i;
     char number[64];
@@ -212,6 +213,7 @@ PHP_METHOD(Artemis_Connection, release)
     (void) return_value;
     if (!art_require(c, &ignored)) return;
     if (!c->as.connection->persistent) { art_throw("release требует аренду Connection::persistent"); return; }
+    if (c->as.connection->cbs_used) { art_disconnect(c); return; }
     if (c->as.connection->operations) { art_throw("Нельзя вернуть соединение с незавершёнными Operation"); return; }
     for (link = pn_link_head(c->as.connection->connection, 0); link; link = pn_link_next(link, 0)) {
         if (pn_link_get_context(link)) { art_throw("Перед release уничтожьте Sender, Receiver, Transaction и Delivery"); return; }
