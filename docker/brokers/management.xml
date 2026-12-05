@@ -1,0 +1,20 @@
+<management-context xmlns="http://activemq.apache.org/schema">
+  <authorisation>
+    <allowlist><entry domain="hawtio"/></allowlist>
+    <default-access>
+      <access method="list*" roles="amq,view"/>
+      <access method="get*" roles="amq"/>
+      <access method="is*" roles="amq"/>
+    </default-access>
+    <role-access>
+      <match domain="org.apache.activemq.artemis">
+        <access method="getName" roles="amq,view"/>
+        <access method="getMessageCount" roles="amq,view"/>
+        <access method="list*" roles="amq,view"/>
+        <access method="get*" roles="amq"/>
+        <access method="is*" roles="amq"/>
+        <access method="*" roles="amq"/>
+      </match>
+    </role-access>
+  </authorisation>
+</management-context>

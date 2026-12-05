@@ -159,6 +159,14 @@ extern zend_class_entry *art_options_ce, *art_delivery_ce;
 extern zend_class_entry *art_value_ce;
 extern zend_class_entry *art_transaction_ce;
 extern zend_class_entry *art_operation_ce;
+extern zend_class_entry *art_management_ce;
+PHP_METHOD(Artemis_Management, __construct);
+PHP_METHOD(Artemis_Management, getCatalog);
+PHP_METHOD(Artemis_Management, listResources);
+PHP_METHOD(Artemis_Management, getAttributes);
+PHP_METHOD(Artemis_Management, read);
+PHP_METHOD(Artemis_Management, getMetricDefinitions);
+PHP_METHOD(Artemis_Management, readMetrics);
 extern zend_object_handlers art_handlers;
 
 typedef struct art_pool_entry art_pool_entry;

@@ -1,0 +1,6 @@
+<restrict>
+  <cors><strict-checking/></cors>
+  <commands>
+    <command>read</command><command>list</command><command>search</command><command>version</command>
+  </commands>
+</restrict>

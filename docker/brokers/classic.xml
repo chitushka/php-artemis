@@ -1,6 +1,7 @@
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
  xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd http://activemq.apache.org/schema/core http://activemq.apache.org/schema/core/activemq-core.xsd">
-  <broker xmlns="http://activemq.apache.org/schema/core" brokerName="d9" persistent="false" useJmx="false">
+  <bean class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer"/>
+  <broker xmlns="http://activemq.apache.org/schema/core" brokerName="d9" persistent="false" useJmx="true">
     <sslContext><sslContext keyStore="/fixtures/server.p12" keyStorePassword="changeit" keyStoreType="PKCS12" trustStore="/fixtures/trust.p12" trustStorePassword="changeit" trustStoreType="PKCS12"/></sslContext>
     <plugins><simpleAuthenticationPlugin anonymousAccessAllowed="true"><users>
       <authenticationUser username="test" password="test" groups="users"/>
@@ -10,4 +11,5 @@
       <transportConnector name="tls" uri="amqp+ssl://0.0.0.0:5671"/>
     </transportConnectors>
   </broker>
+  <import resource="jetty.xml"/>
 </beans>

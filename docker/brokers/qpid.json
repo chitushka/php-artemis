@@ -1,11 +1,13 @@
 {
   "name": "d9", "modelVersion": "9.1",
   "authenticationproviders": [
-    {"name": "plain", "type": "Plain", "secureOnlyMechanisms": [], "users": [{"name": "test", "type": "managed", "password": "test"}]},
+    {"name": "plain", "type": "Plain", "secureOnlyMechanisms": [], "users": [{"name": "test", "type": "managed", "password": "test"}, {"name": "reader", "type": "managed", "password": "test"}, {"name": "denied", "type": "managed", "password": "test"}]},
     {"name": "anonymous", "type": "Anonymous"}
   ],
   "keystores": [{"name": "server", "type": "FileKeyStore", "storeUrl": "/fixtures/server.p12", "password": "changeit", "keyStoreType": "PKCS12"}],
+  "plugins": [{"name": "httpManagement", "type": "MANAGEMENT-HTTP", "httpBasicAuthenticationEnabled": true, "httpsBasicAuthenticationEnabled": true}],
   "ports": [
+    {"name": "HTTP", "port": 8080, "authenticationProvider": "plain", "protocols": ["HTTP"]},
     {"name": "AMQP", "port": 5672, "authenticationProvider": "plain", "protocols": ["AMQP_1_0"], "virtualhostaliases": [{"name": "d9", "type": "nameAlias"}]},
     {"name": "TLS", "port": 5671, "authenticationProvider": "plain", "protocols": ["AMQP_1_0"], "transports": ["SSL"], "keyStore": "server", "virtualhostaliases": [{"name": "d9", "type": "nameAlias"}]},
     {"name": "ANONYMOUS", "port": 5673, "authenticationProvider": "anonymous", "protocols": ["AMQP_1_0"], "virtualhostaliases": [{"name": "d9", "type": "nameAlias"}]}

@@ -28,5 +28,6 @@ AGENTS.md
 /tests/*.log
 /tests/*.out
 /tests/*.php
+!/tests/management-server.php
 /tests/*.sh
 /tests/*.mem

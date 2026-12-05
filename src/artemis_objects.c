@@ -80,7 +80,7 @@ zend_object *art_create(zend_class_entry *ce)
         o->as.delivery = ecalloc(1, sizeof(*o->as.delivery));
     } else if (ce == art_operation_ce) {
         o->as.operation = ecalloc(1, sizeof(*o->as.operation));
-    } else {
+    } else if (ce != art_management_ce) {
         o->as.endpoint = ecalloc(1, sizeof(*o->as.endpoint));
     }
     return &o->std;

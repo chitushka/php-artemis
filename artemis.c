@@ -8,6 +8,7 @@ zend_class_entry *art_options_ce, *art_delivery_ce;
 zend_class_entry *art_value_ce;
 zend_class_entry *art_transaction_ce;
 zend_class_entry *art_operation_ce;
+zend_class_entry *art_management_ce;
 zend_object_handlers art_handlers;
 ZEND_DECLARE_MODULE_GLOBALS(artemis)
 
@@ -82,6 +83,17 @@ static const zend_function_entry art_operation_methods[] = {
     PHP_ME(Artemis_Operation, isComplete, ai_bool, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Operation, getResult, ai_get_node, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Operation, cancel, ai_void, ZEND_ACC_PUBLIC)
+    PHP_FE_END
+};
+
+static const zend_function_entry art_management_methods[] = {
+    PHP_ME(Artemis_Management, __construct, ai_management, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Management, getCatalog, ai_get_array, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Management, listResources, ai_management_list, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Management, getAttributes, ai_management_resource, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Management, read, ai_management_read, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Management, getMetricDefinitions, ai_management_resource, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Management, readMetrics, ai_management_resource, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
 
@@ -206,6 +218,7 @@ PHP_MINIT_FUNCTION(artemis)
     art_delivery_ce = ART_REGISTER("Artemis\\Delivery", art_delivery_methods);
     art_transaction_ce = ART_REGISTER("Artemis\\Transaction", art_transaction_methods);
     art_operation_ce = ART_REGISTER("Artemis\\Operation", art_operation_methods);
+    art_management_ce = ART_REGISTER("Artemis\\Management", art_management_methods);
     INIT_CLASS_ENTRY(entry, "Artemis\\ConnectionOptions", art_options_methods);
     art_options_ce = zend_register_internal_class(&entry);
     art_options_ce->ce_flags |= ZEND_ACC_FINAL;
@@ -226,6 +239,7 @@ PHP_MINIT_FUNCTION(artemis)
     art_sensitive(art_connection_ce, "connect", 0);
     art_sensitive(art_connection_ce, "persistent", 4);
     art_sensitive(art_options_ce, "__construct", 0);
+    art_sensitive(art_management_ce, "__construct", 2);
 #endif
     return SUCCESS;
 }

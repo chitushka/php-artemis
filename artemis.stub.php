@@ -2,6 +2,25 @@
 
 namespace Artemis;
 
+/** Независимый клиент документированного интерфейса управления брокером. */
+final class Management
+{
+    /** @param string $provider artemis, activemq-classic, jolokia, qpid, azure либо имя собственного адаптера. @param string $endpoint Базовый HTTPS URL без credentials и query. @param array $options Права чтения, TLS, лимиты и необязательные callbacks. */
+    public function __construct(string $provider, string $endpoint, array $options = []) {}
+    /** @return array Каталог ресурсов и опубликованная модель провайдера. */
+    public function getCatalog(): array {}
+    /** @param string $resource Коллекция или шаблон MBean. @param string $cursor Продолжение предыдущего ответа. @param int $limit Число элементов 1–1000. @return array Типизированная страница и nextCursor. */
+    public function listResources(string $resource = '', string $cursor = '', int $limit = 100): array {}
+    /** @param string $resource Идентификатор ресурса. @return array Опубликованный каталог атрибутов и их типов. */
+    public function getAttributes(string $resource): array {}
+    /** @param string $resource Идентификатор ресурса. @param array $attributes Имена атрибутов либо JSON pointers; пустой список читает всё. @return array Значения и статусы доступности. */
+    public function read(string $resource, array $attributes = []): array {}
+    /** @param string $resource ARM resource ID. @return array Определения метрик Azure Monitor. */
+    public function getMetricDefinitions(string $resource): array {}
+    /** @param string $resource ARM resource ID. @return array Метрики Azure Monitor с типами и единицами. */
+    public function readMetrics(string $resource): array {}
+}
+
 /** Ошибка настройки, транспорта, протокола или состояния ресурса. */
 class Exception extends \Exception
 {

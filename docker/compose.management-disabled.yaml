@@ -1,0 +1,14 @@
+services:
+  artemis:
+    environment:
+      ARTEMIS_MANAGEMENT_DISABLED: "1"
+  classic:
+    entrypoint: ["sh", "/d11-classic-disabled.sh"]
+    volumes:
+      - ./brokers/classic-no-management.sh:/d11-classic-disabled.sh:ro
+  qpid:
+    environment:
+      ARTEMIS_MANAGEMENT_DISABLED: "1"
+  test:
+    environment:
+      ARTEMIS_MANAGEMENT_DISABLED: "1"

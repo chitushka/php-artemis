@@ -1,0 +1,271 @@
+{
+  "date": "2026-12-06",
+  "step": "Д11",
+  "status": "complete",
+  "source_sha256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+  "runs": [
+    {
+      "name": "linux-7.4-release",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "e981b2ff48272e6316a52c3e7992b521778b5f8931a91084f58bef0528c1b94c"
+      },
+      "phpt": {
+        "passed": 51,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d11-final74/phpt.log",
+      "log_sha256": "5eac4b94fe221860ac93bdfc2988726d3d25a3f35dcad91ea550638a58670726"
+    },
+    {
+      "name": "linux-8.0-release",
+      "metadata": {
+        "PHP_VERSION": "8.0.30",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "4d4f5517568512697da2b7bffe977657bed743130383955fff3d9c0d553a068d"
+      },
+      "phpt": {
+        "passed": 52,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d11-final80/phpt.log",
+      "log_sha256": "c8c93c0c2e6d45cfaa9cba3a228541df31630fd4d862826ae2e8f7dd86d48a7f"
+    },
+    {
+      "name": "linux-8.1-release",
+      "metadata": {
+        "PHP_VERSION": "8.1.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "7c3fd24df57590830c9973f9442fe3f2a3833814d471f1f80eb61f3769e5c19f"
+      },
+      "phpt": {
+        "passed": 52,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d11-final81-retry/phpt.log",
+      "log_sha256": "e991b026a636535632dfb0abe650b140cfea671256ec573430c8190d8d4f0ffc"
+    },
+    {
+      "name": "linux-8.2-release",
+      "metadata": {
+        "PHP_VERSION": "8.2.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "d90951d2fb4e9270eb4d4bf8a3c659d854ae04149ab5b4dfbe58798a7d09ca9b"
+      },
+      "phpt": {
+        "passed": 50,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d11-final82/phpt.log",
+      "log_sha256": "3b4a4849f1baf2767de85c521da7a8ca9526ac73b3fb98fd1535608c17475f78"
+    },
+    {
+      "name": "linux-8.3-release",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "cfdde4476497e6f0fdb0de393cb7324c0c4ea0d2a01bda9426e5de65833159bd"
+      },
+      "phpt": {
+        "passed": 50,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d11-final83/phpt.log",
+      "log_sha256": "577f9e48798010d268d5cc0bac9886193ca5b6ea1100917e55075db8d0263b46"
+    },
+    {
+      "name": "linux-8.4-release",
+      "metadata": {
+        "PHP_VERSION": "8.4.26",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "0ef73a04207edadf01e815bc33fb32f17d8aed6c7f15c3d7bf16fff626c25064"
+      },
+      "phpt": {
+        "passed": 50,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d11-final84/phpt.log",
+      "log_sha256": "aeeda6408891a1b4786c1ec13a3e2122d0163f6968dbc889f2b59813d663c738"
+    },
+    {
+      "name": "linux-8.5-release",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "d4de08cc2d8956ece0191b5c7d4d1b19449cd7c835f983766b19a452f5e0201d"
+      },
+      "phpt": {
+        "passed": 50,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d11-final85/phpt.log",
+      "log_sha256": "0fadcaf4c531d318ee632e8948185c3152554aab051203fb4a8bab3d77356d7e"
+    },
+    {
+      "name": "linux-8.5-debug-valgrind-proton40",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "26ea247cdbb693551977c32bd43fc90b1ce6c5d999bb47edfc0b167b0a632dd8"
+      },
+      "phpt": {
+        "passed": 50,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/d11-valgrind/phpt.log",
+      "log_sha256": "35f691058fbe5165ef8e410469d470e7122842de86c521ddc9a9cde883984f4a"
+    },
+    {
+      "name": "windows-7.4.33-release-proton40",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "ab152d6590c95a4959bdc1dcd4d439ad6a42799b6122ea19fe0d9e5343f787d9"
+      },
+      "phpt": {
+        "passed": 51,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/windows/20261206T002540-14556/php-7.4.33-Release/phpt.log",
+      "log_sha256": "ae5795e3045f029a175f50e2d5d05fa9e5cfcc96578a452c01280eb8c68714e6"
+    },
+    {
+      "name": "windows-8.5.12-release-proton40",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "4763b2c3cc4acb0b18ba171dba404e0d6bdd58e6de8fc097b69ef12313e846f3"
+      },
+      "phpt": {
+        "passed": 50,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": ".codex/results/windows/20261206T002540-14556/php-8.5.12-Release/phpt.log",
+      "log_sha256": "3e57ea6df999c250826c6cfdd679c0ad49204ac05ff28f932d8f74fc0e933f69"
+    }
+  ],
+  "integration": [
+    {
+      "name": "brokers",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "20e127eaf022adda6e57b7908c98c57d0f7e9a044ef03ed0ad7ff43690f86e66"
+      },
+      "passed": 3,
+      "log": ".codex/results/d11-integration/management.log",
+      "log_sha256": "a0d7f8726606504b7127dbfe01cef44367b25f52824409f03dfe9689d1cf67c7"
+    },
+    {
+      "name": "https",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "20e127eaf022adda6e57b7908c98c57d0f7e9a044ef03ed0ad7ff43690f86e66"
+      },
+      "passed": 4,
+      "log": ".codex/results/d11-integration/https.log",
+      "log_sha256": "453fa65590171b674c5aedb563dd8d081b954f5823a1d8c5f04d248fd7c62e33"
+    },
+    {
+      "name": "management-disabled",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3",
+        "ARTIFACT_SHA256": "20e127eaf022adda6e57b7908c98c57d0f7e9a044ef03ed0ad7ff43690f86e66"
+      },
+      "passed": 3,
+      "log": ".codex/results/d11-integration/disabled.log",
+      "log_sha256": "c77b359d74ad6b39b6ae6db1ba34aa795d0bc71eb37ae06616a3c3d9cfe33362"
+    }
+  ],
+  "totals": {
+    "passed": 506,
+    "skipped": 14,
+    "failed": 0,
+    "warned": 0
+  },
+  "azure_cloud": "Deferred to the last optional pre-release item by explicit user decision; ARM/Monitor tested with fixtures only",
+  "notes": [
+    "Full debug/ZTS/sanitizer matrix remains in D13",
+    "An initial PHP 8.1 heartbeat warning under parallel load required a clean full rerun",
+    "An initial Windows run lacked the published WS port; the test profile was corrected before the final full rerun",
+    "Windows TLS peer startup uses the existing Valgrind timeout allowance; certificate rejection assertions are unchanged",
+    "HTTP fixture writes complete responses; the timeout assertion uses 100 ms and a Windows scheduling allowance; eight isolated Windows repeats passed",
+    "Management role checks: Artemis partial attribute access, Classic reader/denied groups, Qpid ACL reader/denied",
+    "HTTP JSON numbers retain original lexical representation; provider type metadata is preserved separately"
+  ]
+}

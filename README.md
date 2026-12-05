@@ -94,9 +94,14 @@ $c->putToken('sb://example.servicebus.windows.net/orders', $sasToken,
 `up -d sql servicebus`, затем `run --rm test` и `down -v` с этим compose-файлом.
 Эмулятор проверяется отдельно от облака: он не поддерживает WSS и Entra ID.
 Фактические результаты приведены в [TESTING.md](TESTING.md). Облачная приёмка по решению
-пользователя перенесена в последний предрелизный пункт и не блокирует Д9/Д10.
+пользователя перенесена в последний предрелизный пункт и не блокирует Д9–Д11.
 
 ## Сборка
+
+Каталоги ресурсов, конфигурация и счётчики читаются отдельным
+`Artemis\Management`: Artemis/Classic через Jolokia, Qpid через HTTP API,
+Azure через ARM/Monitor. API, типы JSON, статусы, пагинация и ограничения:
+[MANAGEMENT.md](MANAGEMENT.md). Облачная проверка Azure остаётся отложенной.
 
 Данные удалённой стороны читаются через `getRemoteInfo()` у Connection, Session,
 Sender и Receiver. Полный каталог полей, типизированные карты/arrays, статусы

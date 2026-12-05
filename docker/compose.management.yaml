@@ -1,0 +1,15 @@
+services:
+  artemis:
+    volumes:
+      - ./brokers/management.xml:/d11-management.xml:ro
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:61616:61616"
+  classic:
+    entrypoint: ["sh", "/d11-classic.sh"]
+    volumes:
+      - ./brokers/classic-management.sh:/d11-classic.sh:ro
+      - ./brokers/jolokia-readonly.xml:/opt/apache-activemq/conf/jolokia-access.xml:ro
+  qpid:
+    volumes:
+      - ./brokers/qpid-management.acl:/d11-qpid.acl:ro

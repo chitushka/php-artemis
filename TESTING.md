@@ -1,5 +1,65 @@
 # Проверка php-artemis
 
+## Д11 — выполнен 6 декабря 2026 года
+
+Итоговый C-хеш: `2673adb6ce55e0495ab5f3fb6991bafe64cbce33129d2c39aa4d4fa99ebd8bf3`.
+Машинная сводка с SHA-256 артефактов и журналов:
+[tests/results/d11.json](tests/results/d11.json). API и ограничения:
+[MANAGEMENT.md](MANAGEMENT.md). Сборщик сводки: `python scripts/collect-d11.py`.
+
+52 PHPT в десяти конфигурациях: **506 PASS, 14 ожидаемых SKIP, 0 FAIL/WARN**.
+Debug/Valgrind не выявил утечек. Все результаты и интеграционные свидетельства
+сверены с одним C-хешем. Сравнение stub/native проходит во всех конфигурациях.
+
+| Конфигурация | Proton | PASS / SKIP / FAIL |
+| --- | --- | ---: |
+| Linux NTS release PHP 7.4.33 | 0.37.0 | 51 / 1 / 0 |
+| Linux NTS release PHP 8.0.30 | 0.37.0 | 52 / 0 / 0 |
+| Linux NTS release PHP 8.1.34 | 0.37.0 | 52 / 0 / 0 |
+| Linux NTS release PHP 8.2.34 | 0.37.0 | 50 / 2 / 0 |
+| Linux NTS release PHP 8.3.36 | 0.37.0 | 50 / 2 / 0 |
+| Linux NTS release PHP 8.4.26 | 0.37.0 | 50 / 2 / 0 |
+| Linux NTS release PHP 8.5.12 | 0.37.0 | 50 / 2 / 0 |
+| Linux NTS debug/Valgrind PHP 8.5.12 | 0.40.0 | 50 / 2 / 0 |
+| Windows x64 NTS release PHP 7.4.33 | 0.40.0 | 51 / 1 / 0 |
+| Windows x64 NTS release PHP 8.5.12 | 0.40.0 | 50 / 2 / 0 |
+
+SKIP прежние: именованные аргументы в PHP 7.4 и динамические свойства в 8.2+.
+Linux собирается с C99 `-Wall -Wextra -Werror`, Windows с MSVC `/W4 /WX /utf-8`.
+Полная повторная debug/ZTS/sanitizer-матрица относится к Д13.
+
+Добавлены PHPT 010/219/220: валидация и GC собственного адаптера, точные JSON-числа,
+Unicode, null/пустые коллекции, duplicate keys, пределы глубины/узлов/байтов,
+усечённые ответы, HTTP/вложенные JMX-статусы, редиректы и таймаут, частичные атрибуты,
+JMX/Qpid-каталоги, ARM nextLink, scope, tokenProvider и Azure Monitor.
+HTTP-партнёр дописывает большие ответы до конца; временной тест использует 100 мс
+и допуск планирования Windows. После уточнения фикстуры новые PHPT отдельно
+повторены на Linux, временной сценарий — восемь раз на Windows. Старый TLS PHPT
+использует на Windows допуск времени, ранее предназначенный для Valgrind;
+проверки отклонения сертификатов сохранены. Первый PHP 8.1 прогон под параллельной
+нагрузкой дал heartbeat WARN; чистый полный повтор прошёл без предупреждений.
+
+Отдельные интеграционные профили (PHP 8.3.36, Proton 0.37.0, тот же C-хеш):
+
+| Проверка | Результат |
+| --- | --- |
+| Artemis 2.44.0, Classic 6.1.8, Qpid Broker-J 10.0.1 | 3 PASS: прямой JSON API совпадает с каталогом/стабильными значениями, динамические счётчики очередей, пагинация, reader/denied, AMQP/manual ack |
+| HTTPS Management | 4 PASS: доверенный CA принят; неизвестный CA, неверное имя и истёкший сертификат отклонены |
+| Отдельный профиль с отключёнными HTTP management listeners/приложениями | 3 PASS: management недоступен, AMQP-обмен и ручные подтверждения работают |
+
+Artemis reader получает разрешённый Name и отдельный forbidden для Version;
+Classic использует группу reader и политику только read/list/search/version;
+Qpid — ACL с ACCESS MANAGEMENT без прав изменения/AMQP для reader.
+Отказы управления не закрывают AMQP-соединение. Для Qpid обмен проверен по TLS/PLAIN.
+Профили: `docker/compose.management.yaml`, `docker/compose.management-disabled.yaml`.
+Каталог перед прямой сверкой проверялся на свежих анонимных томах: накопленные
+очереди прежних PHPT увеличивают JMX-модель и её требования к PHP memory_limit.
+
+Свидетельства: `.codex/results/d11-integration/{management,https,disabled}.log`.
+Облачная Azure ARM/RBAC/Monitor приёмка **не проводилась** по решению пользователя;
+добавлен и проверен REST-контракт на управляемом сервере, облачный пункт остаётся
+последним необязательным пунктом предрелиза. Никаких облачных ресурсов не создавалось.
+
 ## Д10 — выполнен 5 декабря 2026 года
 
 Итоговый C-хеш: `fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844`.
