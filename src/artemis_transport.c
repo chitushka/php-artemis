@@ -287,6 +287,9 @@ int art_progress(art_object *c, art_wait *w)
 void art_network_event(art_object *c, art_wait *w, pn_event_t *event)
 {
     pn_event_type_t type = pn_event_type(event);
+    if (c->as.connection->observer && (type == PN_CONNECTION_REMOTE_OPEN || type == PN_SESSION_REMOTE_OPEN || type == PN_LINK_REMOTE_OPEN ||
+        type == PN_LINK_FLOW || type == PN_CONNECTION_REMOTE_CLOSE || type == PN_SESSION_REMOTE_CLOSE ||
+        type == PN_LINK_REMOTE_CLOSE || type == PN_LINK_REMOTE_DETACH || type == PN_TRANSPORT_ERROR || type == PN_TRANSPORT_CLOSED)) art_remote_refresh(c);
     if (type == PN_TRANSPORT_ERROR) {
         if (!(w->kind == ART_CLOSE && c->as.connection->remote_closed)) art_condition(c, pn_transport_condition(pn_event_transport(event)), "Ошибка транспорта");
     } else if (type == PN_CONNECTION_REMOTE_CLOSE) {
@@ -387,6 +390,7 @@ void art_invalidate_endpoints(art_object *c)
 
 void art_disconnect(art_object *c)
 {
+    art_remote_refresh(c);
     art_operations_disconnect(c);
     art_invalidate_endpoints(c);
     art_websocket_free(c);
@@ -397,4 +401,5 @@ void art_disconnect(art_object *c)
     }
     c->active = false;
     if (c->as.connection->ssl_domain) { pn_ssl_domain_free(c->as.connection->ssl_domain); c->as.connection->ssl_domain = NULL; }
+    art_remote_destroy(c->as.connection->observer); c->as.connection->observer = NULL;
 }

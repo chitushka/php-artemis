@@ -21,6 +21,7 @@ static void art_pool_destroy(art_pool_entry *entry)
 {
     if (entry->native.proactor) pn_proactor_free(entry->native.proactor);
     if (entry->native.ssl_domain) pn_ssl_domain_free(entry->native.ssl_domain);
+    art_remote_destroy(entry->native.observer);
     pefree(entry, 1);
 }
 
@@ -74,7 +75,7 @@ static bool art_pool_id(art_object *c, zend_string *name, zend_string *host, zen
 {
     static const char *names[] = { "tls", "caFile", "certFile", "keyFile", "keyPassword", "peerName", "allowInsecureAuth",
         "idleTimeoutMs", "maxMessageBytes", "maxProperties", "prefetch", "maxUnsettled", "maxBufferedBytes", "routingType",
-        "amqpHostname", "saslMechanism" };
+        "amqpHostname", "saslMechanism", "capturePeer" };
     PHP_SHA256_CTX hash;
     size_t i;
     char number[64];
@@ -224,10 +225,12 @@ PHP_METHOD(Artemis_Connection, release)
     art_pool_expire();
     if (ART_G(pool_count) >= 8) { art_disconnect(c); return; }
     entry = pemalloc(sizeof(*entry), 1);
+    art_remote_snapshot(c);
     entry->native = *c->as.connection; entry->returned = (uint64_t) pn_proactor_now_64();
     entry->next = ART_G(pool); ART_G(pool) = entry; ART_G(pool_count)++;
     c->as.connection->connection = NULL; c->as.connection->proactor = NULL; c->as.connection->ssl_domain = NULL;
     c->as.connection->persistent = false; c->active = false;
+    c->as.connection->observer = NULL;
 }
 
 /** Закрывает свободные соединения только текущего потока; действующие аренды сохраняются. */

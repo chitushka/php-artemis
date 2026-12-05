@@ -23,7 +23,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exchange with four brokers
         run: |
-          docker compose -p d9 -f docker/compose.brokers.yaml up -d artemis classic qpid rabbitmq
+          docker compose -p d9 -f docker/compose.brokers.yaml up -d --wait artemis classic qpid rabbitmq
           docker compose -p d9 -f docker/compose.brokers.yaml run --rm test
       - if: always()
         run: |

@@ -41,8 +41,8 @@ static bool art_cbs_response(pn_message_t *message, const char *id)
 /** Обновляет токен ресурса через CBS; expiresAt задаётся в секундах Unix. */
 PHP_METHOD(Artemis_Connection, putToken)
 {
-    zend_string *audience, *token, *type, *node = NULL;
-    zend_long expires;
+    zend_string *audience = NULL, *token = NULL, *type = NULL, *node = NULL;
+    zend_long expires = 0;
     art_object *c, *receiver, *sender;
     zval session, inbound, outbound;
     pn_message_t *request = NULL, *response = NULL;

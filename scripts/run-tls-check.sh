@@ -15,7 +15,7 @@ if [ "${ARTEMIS_TEST_WSS:-0}" = 1 ]; then
     sha256sum "$openssl_extension"
 fi
 if [ -n "$openssl_extension" ]; then
-    "$php_bin" -n -d "extension=$openssl_extension" -d "extension=$extension" /project/scripts/test-metadata.php /src "$extension"
+    "$php_bin" -n -d "extension=$openssl_extension" -d "extension=$extension" /project/scripts/test-metadata.php "${SOURCE_DIR:-/src}" "$extension"
     exec "$php_bin" -n -d "extension=$openssl_extension" -d "extension=$extension" /project/tests/integration/tls-broker.php
 fi
 exec "$php_bin" -n -d "extension=$extension" /project/tests/integration/tls-broker.php

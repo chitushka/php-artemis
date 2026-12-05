@@ -21,4 +21,4 @@ services:
     volumes:
       - ..:/project:ro
       - ${ARTEMIS_TLS_DIRECTORY}:/fixtures:ro
-    command: ["sh", "/project/scripts/run-tls-check.sh"]
+    command: ["sh", "/project/scripts/run-tls-workspace.sh"]

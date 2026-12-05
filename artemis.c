@@ -25,6 +25,7 @@ static const zend_function_entry art_connection_methods[] = {
     PHP_ME(Artemis_Connection, createSession, ai_session, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Connection, poll, ai_poll, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Connection, putToken, ai_put_token, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Endpoint, getRemoteInfo, ai_get_array, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
 
@@ -34,6 +35,7 @@ static const zend_function_entry art_session_methods[] = {
     PHP_ME(Artemis_Session, createReceiver, ai_receiver, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Session, recreate, ai_recreate_session, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Session, beginTransaction, ai_transaction, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Endpoint, getRemoteInfo, ai_get_array, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Endpoint, close, ai_void, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
@@ -44,6 +46,7 @@ static const zend_function_entry art_sender_methods[] = {
     PHP_ME(Artemis_Sender, sendBatch, ai_batch, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Sender, sendAsync, ai_send_async, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Sender, recreate, ai_recreate_sender, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Endpoint, getRemoteInfo, ai_get_array, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Endpoint, close, ai_void, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
@@ -54,6 +57,7 @@ static const zend_function_entry art_receiver_methods[] = {
     PHP_ME(Artemis_Receiver, receiveDelivery, ai_delivery, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Receiver, receiveAsync, ai_receive_async, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Receiver, recreate, ai_recreate_receiver, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Endpoint, getRemoteInfo, ai_get_array, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Endpoint, close, ai_void, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };

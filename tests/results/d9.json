@@ -1,7 +1,7 @@
 {
   "date": "2026-12-05",
   "step": "Д9",
-  "status": "incomplete",
+  "status": "complete_local_azure_deferred",
   "azure_emulator": {
     "version": "1.1.2",
     "sql_edge": "2.0.0",
@@ -304,7 +304,8 @@
       "restricted roles",
       "wrong audience",
       "expired token"
-    ]
+    ],
+    "deferred_to": "Последний предрелизный пункт по решению пользователя"
   },
   "additional_capabilities": {
     "transactions": "Не проверены на новых брокерах",

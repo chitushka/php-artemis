@@ -18,7 +18,7 @@ foreach (['rejected', 'released', 'modified'] as $mode) {
     });
 }
 withPeer('no-credit', function ($port) {
-    $c = new Artemis\Connection(100); $c->open('127.0.0.1', $port);
+    $c = new Artemis\Connection(getenv('VALGRIND') === '1' ? 1500 : 100); $c->open('127.0.0.1', $port);
     $w = $c->createSession()->createSender('queue');
     try { $w->send(new Artemis\Message()); throw new RuntimeException('Ожидался timeout'); }
     catch (Artemis\TimeoutException $e) { check($e->phase === 'send' && !$e->outcomeUnknown); }
@@ -32,7 +32,7 @@ withPeer('unknown', function ($port) {
     check(!$c->isOpen());
 });
 withPeer('close-timeout', function ($port) {
-    $c = new Artemis\Connection(100); $c->open('127.0.0.1', $port);
+    $c = new Artemis\Connection(getenv('VALGRIND') === '1' ? 1500 : 100); $c->open('127.0.0.1', $port);
     try { $c->close(); throw new RuntimeException('Ожидался close timeout'); }
     catch (Artemis\TimeoutException $e) { check($e->phase === 'close'); }
     check(!$c->isOpen());

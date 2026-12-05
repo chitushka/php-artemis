@@ -50,6 +50,8 @@
 typedef struct art_websocket art_websocket;
 typedef struct art_operation_state art_operation_state;
 typedef struct art_object art_object;
+typedef struct art_observer art_observer;
+typedef struct art_remote_record art_remote_record;
 
 
 
@@ -67,6 +69,7 @@ typedef struct {
     int prefetch;
     bool persistent;
     bool cbs_used;
+    art_observer *observer;
     unsigned char pool_id[32];
 } art_connection_state;
 
@@ -77,6 +80,7 @@ typedef struct {
     zend_string *transaction_id;
     bool transaction_done;
     art_operation_state *operation;
+    art_remote_record *remote;
     char *buffer;
     size_t length, capacity, unsettled;
 } art_endpoint_state;
@@ -88,7 +92,7 @@ typedef struct {
     void *transaction;
 } art_delivery_state;
 
-enum { ART_REF_PARENT, ART_REF_ROOT, ART_REF_PAYLOAD, ART_REF_COUNT };
+enum { ART_REF_PARENT, ART_REF_ROOT, ART_REF_PAYLOAD, ART_REF_REMOTE, ART_REF_COUNT };
 
 /* Настоящий массив zval позволяет GC обходить ссылки без арифметики между членами структуры. */
 struct art_object {
@@ -208,7 +212,15 @@ bool art_websocket_connect(art_object *c, const char *host, zend_long port, pn_t
 int art_websocket_pump(art_object *c, art_wait *w, zend_long timeout);
 void art_websocket_free(art_object *c);
 void art_websocket_finish(art_object *c);
+bool art_websocket_security(art_object *c, zval *crypto);
 void art_disconnect(art_object *c);
+bool art_remote_init(art_object *c, pn_transport_t *transport);
+void art_remote_destroy(art_observer *observer);
+void art_remote_register(art_object *c, art_object *endpoint, const char *name);
+void art_remote_forget(art_object *c, art_object *endpoint);
+void art_remote_refresh(art_object *c);
+void art_remote_snapshot(art_object *o);
+PHP_METHOD(Artemis_Endpoint, getRemoteInfo);
 void art_connection_init(art_object *o, zend_long timeout, zval *options);
 void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_string *username, zend_string *password);
 void art_session_create(zval *connection, zval *output);

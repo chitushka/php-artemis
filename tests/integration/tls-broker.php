@@ -1,15 +1,19 @@
 <?php
 $host = getenv('ARTEMIS_HOST') ?: 'broker';
 $directory = getenv('ARTEMIS_TLS_FIXTURES');
-$base = ['tls' => true, 'caFile' => "$directory/ca.crt", 'peerName' => 'localhost'];
+$base = ['tls' => true, 'caFile' => "$directory/ca.crt", 'peerName' => 'localhost', 'capturePeer' => true];
 $transports = getenv('ARTEMIS_TEST_WSS') === '1' ? ['tcp', 'websocket'] : ['tcp'];
 $roundtrips = 0; $rejected = 0;
 foreach ($transports as $transport) {
-$base = ['tls' => true, 'caFile' => "$directory/ca.crt", 'peerName' => 'localhost'];
+$base = ['tls' => true, 'caFile' => "$directory/ca.crt", 'peerName' => 'localhost', 'capturePeer' => true];
 if ($transport === 'websocket') $base['webSocketPath'] = '/';
 foreach ([5671 => $base, 5673 => $base + ['certFile' => "$directory/client.crt", 'keyFile' => "$directory/client.key"]] as $port => $settings) {
     $connection = new Artemis\Connection(5000, new Artemis\ConnectionOptions($settings));
     $connection->open($host, $port, 'artemis', 'artemis');
+    $remote = $connection->getRemoteInfo();
+    if (!$remote['transport']['encrypted'] || $remote['transport']['tls-protocol']['status'] !== 'available' ||
+        $remote['transport']['tls-cipher']['status'] !== 'available') throw new RuntimeException('Согласованные TLS-параметры недоступны');
+    if (version_compare(ARTEMIS_PROTON_VERSION, '0.40.0', '>=' ) && $remote['open']['source'] !== 'wire') throw new RuntimeException('Входящий Open не захвачен');
     $session = $connection->createSession();
     $address = 'tls-roundtrip-' . bin2hex(random_bytes(10));
     $receiver = $session->createReceiver($address);

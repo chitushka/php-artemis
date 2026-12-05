@@ -10,7 +10,7 @@ bool art_options_copy(zval *input, zval *output)
         zval copy;
         ZVAL_DEREF(value);
         if (!key) { art_throw("Настройки должны иметь строковые имена"); return false; }
-        if (zend_string_equals_literal(key, "tls") || zend_string_equals_literal(key, "allowInsecureAuth")) {
+        if (zend_string_equals_literal(key, "tls") || zend_string_equals_literal(key, "allowInsecureAuth") || zend_string_equals_literal(key, "capturePeer")) {
             valid = Z_TYPE_P(value) == IS_TRUE || Z_TYPE_P(value) == IS_FALSE;
         } else if (zend_string_equals_literal(key, "caFile") || zend_string_equals_literal(key, "certFile") ||
             zend_string_equals_literal(key, "keyFile") || zend_string_equals_literal(key, "keyPassword") ||

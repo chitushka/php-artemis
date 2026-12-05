@@ -122,6 +122,9 @@ void art_free(zend_object *object)
         }
     }
     if (endpoint) {
+        art_object *c = !Z_ISUNDEF(o->refs[ART_REF_ROOT]) ? ART_OBJ(&o->refs[ART_REF_ROOT]) :
+            !Z_ISUNDEF(o->refs[ART_REF_PARENT]) ? ART_OBJ(&o->refs[ART_REF_PARENT]) : NULL;
+        if (c && c->std.ce == art_connection_ce) art_remote_forget(c, o);
         if (o->as.endpoint->buffer) efree(o->as.endpoint->buffer);
         if (o->as.endpoint->address) zend_string_release(o->as.endpoint->address);
         if (o->as.endpoint->transaction_id) zend_string_release(o->as.endpoint->transaction_id);
@@ -137,6 +140,7 @@ void art_free(zend_object *object)
     ZVAL_UNDEF(&o->refs[ART_REF_ROOT]);
     if (!Z_ISUNDEF(o->refs[ART_REF_PAYLOAD])) zval_ptr_dtor(&o->refs[ART_REF_PAYLOAD]);
     ZVAL_UNDEF(&o->refs[ART_REF_PAYLOAD]);
+    if (!Z_ISUNDEF(o->refs[ART_REF_REMOTE])) zval_ptr_dtor(&o->refs[ART_REF_REMOTE]);
     if (o->error) zend_string_release(o->error);
     if (o->condition) zend_string_release(o->condition);
     zend_object_std_dtor(object);
@@ -147,7 +151,7 @@ HashTable *art_gc(zval *zobject, zval **table, int *n)
 {
     art_object *o = ART_OBJ(zobject);
     *table = &o->refs[ART_REF_PARENT];
-    *n = 3;
+    *n = ART_REF_COUNT;
     return zend_std_get_properties(zobject);
 }
 #else
@@ -155,7 +159,7 @@ HashTable *art_gc(zend_object *object, zval **table, int *n)
 {
     art_object *o = art_from_obj(object);
     *table = &o->refs[ART_REF_PARENT];
-    *n = 3;
+    *n = ART_REF_COUNT;
     return zend_std_get_properties(object);
 }
 #endif

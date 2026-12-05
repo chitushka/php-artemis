@@ -34,7 +34,7 @@ class TimeoutException extends Exception {}
 /** Проверенные параметры подключения; соединение копирует их при создании. */
 final class ConnectionOptions
 {
-    /** @param array $values TLS, amqpHostname, saslMechanism, routingType и лимиты; см. README. */
+    /** @param array $values TLS, amqpHostname, saslMechanism, routingType, capturePeer и лимиты; см. README и REMOTE. */
     public function __construct(array $values = []) {}
 }
 
@@ -52,6 +52,8 @@ final class AmqpValue
 /** Одноразовое соединение AMQP 1.0; нативные ресурсы освобождаются автоматически. */
 final class Connection
 {
+    /** @return array Независимый снимок AMQP и транспорта; capturePeer включает точные поля wire. */
+    public function getRemoteInfo(): array {}
     /** @param int $timeoutMs Предел сетевого ожидания в миллисекундах, 1–2147483647. */
     public function __construct(int $timeoutMs = 5000, ?ConnectionOptions $options = null) {}
     /**
@@ -109,6 +111,8 @@ final class Connection
 /** Сессия удерживает соединение до уничтожения всех своих каналов. */
 final class Session
 {
+    /** @return array Последние входящие Begin/Flow/End, источник и доступность каждого поля. */
+    public function getRemoteInfo(): array {}
     /** Создаётся исключительно фабрикой Connection::createSession(). */
     private function __construct() {}
     /** @param string $address Адрес AMQP. @param array $options Параметры source/target из README. @return Sender Новый канал отправки. */
@@ -143,6 +147,8 @@ final class Transaction
 /** Отправитель удерживает сессию и соединение. */
 final class Sender
 {
+    /** @return array Последние входящие Attach/Flow/Detach с точными типами и признаками присутствия. */
+    public function getRemoteInfo(): array {}
     /** Создаётся исключительно фабрикой Session::createSender(). */
     private function __construct() {}
     /** @param Message $message Сообщение до 16 МиБ в кодированном виде. @return void Ждёт ACCEPTED. */
@@ -163,6 +169,8 @@ final class Sender
 /** Получатель удерживает сессию и соединение. */
 final class Receiver
 {
+    /** @return array Последние входящие Attach/Flow/Detach с точными типами и признаками присутствия. */
+    public function getRemoteInfo(): array {}
     /** Создаётся исключительно фабрикой Session::createReceiver(). */
     private function __construct() {}
     /**

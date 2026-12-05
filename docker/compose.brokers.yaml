@@ -15,6 +15,11 @@ services:
       - ./brokers/artemis.sh:/tls-broker-entrypoint.sh:ro
     depends_on:
       fixtures: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5671"]
+      interval: 3s
+      timeout: 10s
+      retries: 100
   classic:
     image: apache/activemq-classic:6.1.8@sha256:015faf259d726f296be16ab9d6e0a97bc195dc321f1d68c931dfdff03e600d72
     volumes:
@@ -22,15 +27,27 @@ services:
       - d9-certificates:/fixtures:ro
     depends_on:
       fixtures: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5671"]
+      interval: 3s
+      timeout: 10s
+      retries: 100
   qpid:
     image: apache/qpid-broker-j:10.0.1@sha256:c83474d08eb929b6bfb3927685fb8a556fc8888f893362bc285558a457262bbb
     environment:
       JAVA_OPTS: "-XX:ActiveProcessorCount=2"
+    entrypoint: ["sh", "/d9-qpid.sh"]
     volumes:
+      - ./brokers/qpid.sh:/d9-qpid.sh:ro
       - ./brokers/qpid.json:/qpid-broker-j/work-override/config.json:ro
       - d9-certificates:/fixtures:ro
     depends_on:
       fixtures: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5671"]
+      interval: 3s
+      timeout: 10s
+      retries: 100
   rabbitmq:
     image: rabbitmq:4.3-alpine@sha256:b1f997f74103d08fc1f20a13890dc44fe6cfa51d528cf521b480ada988d3ffa5
     environment:
@@ -44,6 +61,11 @@ services:
       - d9-certificates:/fixtures:ro
     depends_on:
       fixtures: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 3s
+      timeout: 10s
+      retries: 100
   test:
     image: ${ARTEMIS_VERIFY_IMAGE:-php-artemis-verify:8.3-release-system}
     volumes:

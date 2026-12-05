@@ -26,7 +26,7 @@ if (getenv('ARTEMIS_SERVICEBUS_EMULATOR') === '1') $profiles = [
 ];
 foreach ($profiles as $profile) {
     list($host, $port, $address, $hostname, $user, $password) = $profile;
-    $values = ['routingType' => 'neutral', 'amqpHostname' => $hostname, 'prefetch' => 1,
+    $values = ['routingType' => 'neutral', 'amqpHostname' => $hostname, 'prefetch' => 1, 'capturePeer' => true,
         'saslMechanism' => $user === '' ? 'ANONYMOUS' : 'PLAIN'];
     if ($port === 5671) $values += ['tls' => true, 'caFile' => '/fixtures/ca.crt', 'peerName' => 'localhost'];
     elseif ($user !== '') $values['allowInsecureAuth'] = true;
@@ -39,6 +39,13 @@ foreach ($profiles as $profile) {
     $s = $c->createSession();
     $receiver = $s->createReceiver($profile[6] ?? $address);
     $sender = $s->createSender($address);
+    $remote = $c->getRemoteInfo();
+    check($remote['open']['fields']['container-id']['status'] !== 'unavailable');
+    if (version_compare(ARTEMIS_PROTON_VERSION, '0.40.0', '>=')) {
+        check($remote['open']['source'] === 'wire');
+        check($s->getRemoteInfo()['begin']['fields']['incoming-window']['status'] === 'present');
+        check($sender->getRemoteInfo()['attach']['fields']['role']['value']['type'] === 'bool');
+    }
     $body = "D9\0" . bin2hex(random_bytes(16));
     $message = new Artemis\Message($body);
     $message->setProperties(['profile' => $host, 'number' => 42]);

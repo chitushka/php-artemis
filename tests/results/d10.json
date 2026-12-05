@@ -1,0 +1,267 @@
+{
+  "date": "2026-12-05",
+  "step": "Д10",
+  "status": "complete",
+  "source_sha256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+  "runs": [
+    {
+      "name": "linux-7.4-release",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "ab2dbf926b688e18047af4575f180088fd93ceb488df86a137f958d97903ba1e"
+      },
+      "phpt": {
+        "passed": 48,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": false,
+      "log": ".codex/results/d10-matrix/7.4-release/phpt.log"
+    },
+    {
+      "name": "linux-8.0-release",
+      "metadata": {
+        "PHP_VERSION": "8.0.30",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "517323081a9bfaf2200fafd3cdb1b9abceafa6da5c5ce1ecf6f34cda1a5f39b2"
+      },
+      "phpt": {
+        "passed": 49,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": false,
+      "log": ".codex/results/d10-matrix/8.0-release/phpt.log"
+    },
+    {
+      "name": "linux-8.1-release",
+      "metadata": {
+        "PHP_VERSION": "8.1.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "5b75a4e1231d788c3562444f516d0d03ee20846d411da577cc66f59b183ec650"
+      },
+      "phpt": {
+        "passed": 49,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": false,
+      "log": ".codex/results/d10-matrix/8.1-release/phpt.log"
+    },
+    {
+      "name": "linux-8.2-release",
+      "metadata": {
+        "PHP_VERSION": "8.2.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "f12144f77e3733384f64f1a9631a1e6da2f416af3637ce635056c048f94b127d"
+      },
+      "phpt": {
+        "passed": 47,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": false,
+      "log": ".codex/results/d10-matrix/8.2-release/phpt.log"
+    },
+    {
+      "name": "linux-8.3-release",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "20d4de9167901a332544df73451cf4933331ad6d02a56232ae98722919cb2a91"
+      },
+      "phpt": {
+        "passed": 47,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": false,
+      "log": ".codex/results/d10-matrix/8.3-release/phpt.log"
+    },
+    {
+      "name": "linux-8.4-release",
+      "metadata": {
+        "PHP_VERSION": "8.4.26",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "bfbaedd946382af7c1c9de8554c414b85c2620dfcaaebefec94527b795496a54"
+      },
+      "phpt": {
+        "passed": 47,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": false,
+      "log": ".codex/results/d10-matrix/8.4-release/phpt.log"
+    },
+    {
+      "name": "linux-8.5-release",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "b67b3b41e95fd543090b3a564df238237ea214522cb7e73049449095ad205c84"
+      },
+      "phpt": {
+        "passed": 47,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": false,
+      "log": ".codex/results/d10-matrix/8.5-release/phpt.log"
+    },
+    {
+      "name": "linux-8.5-debug-valgrind-proton40",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "c48d43665f92a0f5f26b7d79fd1fcba472bea6b283d013a3e972548462d13549"
+      },
+      "phpt": {
+        "passed": 47,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": true,
+      "log": ".codex/results/d10-valgrind40/phpt.log"
+    },
+    {
+      "name": "windows-7.4.33-release-proton40",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "07c79ecd062e8510cfe09d43f28b79f338a61e07acea092f0a84480b6cc20fb0"
+      },
+      "phpt": {
+        "passed": 48,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": true,
+      "log": ".codex/results/windows/20261205T135115-23108/php-7.4.33-Release/phpt.log"
+    },
+    {
+      "name": "windows-8.5.12-release-proton40",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+        "ARTIFACT_SHA256": "a6b35461b93280218f073648a015bb838661377e0a36fe409b4a4c489b609341"
+      },
+      "phpt": {
+        "passed": 47,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "exact_wire_exercised": true,
+      "log": ".codex/results/windows/20261205T135115-23108/php-8.5.12-Release/phpt.log"
+    }
+  ],
+  "tls_wss": {
+    "result": "PASS",
+    "roundtrips": 4,
+    "expected_certificate_rejections": 8,
+    "transports": [
+      "TLS",
+      "mTLS",
+      "WSS",
+      "mTLS/WSS"
+    ],
+    "log": ".codex/results/tls/20261205T141558-23172/roundtrip.log"
+  },
+  "totals": {
+    "passed": 476,
+    "skipped": 14,
+    "failed": 0,
+    "warned": 0
+  },
+  "capabilities": {
+    "0.37.0": {
+      "public_getters": true,
+      "incoming_raw": false
+    },
+    "0.40.0": {
+      "public_getters": true,
+      "incoming_raw": true
+    }
+  },
+  "azure_cloud": "Deferred to the last pre-release item by user decision",
+  "notes": [
+    "FRAME logger and RAW 0.37 cannot provide exact incoming fields",
+    "Timing-sensitive no-credit tests use 1500 ms under Valgrind; normal limits unchanged",
+    "Full debug/ZTS/sanitizer matrix remains in D13"
+  ],
+  "broker_checks": {
+    "source_sha256": "fc6c9039fe6fa820605c99226374b1f95f666e556f52b214bac28e8eb41c1844",
+    "php": "8.5.12",
+    "proton": "0.40.0",
+    "artifact_sha256": "465735d9037c082faa97b084c8cdb13fd9d1cabc5afb857aea49abc9ce5dabb0",
+    "result": "PASS",
+    "checks": [
+      "Open",
+      "Begin",
+      "Attach",
+      "roundtrip",
+      "release",
+      "redelivery",
+      "accept"
+    ],
+    "profiles": [
+      "Artemis 2.44.0 PLAIN/TLS",
+      "Classic 6.1.8 PLAIN/TLS",
+      "Qpid Broker-J 10.0.1 PLAIN/TLS",
+      "RabbitMQ 4.3 PLAIN/TLS",
+      "Classic 6.1.8 ANONYMOUS/TCP",
+      "Qpid Broker-J 10.0.1 ANONYMOUS/TCP",
+      "RabbitMQ 4.3 EXTERNAL/mTLS"
+    ]
+  }
+}

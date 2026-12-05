@@ -26,7 +26,7 @@ withPeer('normal', function ($port) {
     check($results[1]['outcome'] === 'accepted'); $c->close();
 });
 withPeer('no-credit', function ($port) {
-    $c = new Artemis\Connection(100); $c->open('127.0.0.1', $port);
+    $c = new Artemis\Connection(getenv('VALGRIND') === '1' ? 1500 : 100); $c->open('127.0.0.1', $port);
     try { $c->createSession()->createSender('queue')->sendBatch([new Artemis\Message()]); throw new RuntimeException('Ожидался таймаут'); }
     catch (Artemis\TimeoutException $e) { check(!$e->outcomeUnknown && $e->results[0]['outcome'] === 'not_sent'); }
     check($c->isOpen()); $c->close();

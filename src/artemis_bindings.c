@@ -141,6 +141,10 @@ void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_
         pn_sasl_set_allow_insecure_mechs(sasl, art_option_bool(c, "tls") || art_option_bool(c, "allowInsecureAuth"));
     }
     pn_sasl_allowed_mechs(sasl, mechanism);
+    if (!art_remote_init(c, transport)) {
+        pn_transport_free(transport); pn_connection_free(c->as.connection->connection);
+        c->as.connection->connection = NULL; art_disconnect(c); return;
+    }
     pn_transport_set_idle_timeout(transport, (pn_millis_t) art_option_long(c, "idleTimeoutMs", 30000));
     pn_connection_open(c->as.connection->connection);
     if (websocket) {
@@ -210,6 +214,7 @@ void art_session_create(zval *connection, zval *output)
         art_throw("Не удалось выделить сессию Proton");
         return;
     }
+    art_remote_register(c, s, NULL);
     pn_session_open(s->as.endpoint->session);
     pn_session_set_context(s->as.endpoint->session, s);
     s->active = true;
@@ -237,6 +242,7 @@ PHP_METHOD(Artemis_Endpoint, close)
     if (!o->active) return;
     c = art_connection_of(o);
     if (!c) return;
+    art_remote_snapshot(o);
     if ((o->std.ce == art_sender_ce || o->std.ce == art_receiver_ce) && o->as.endpoint->operation) {
         art_disconnect(c); return;
     }
@@ -352,6 +358,7 @@ void art_link_create(zval *session, zend_string *address, bool sender, zval *opt
     pn_link_set_snd_settle_mode(link->as.endpoint->link, PN_SND_UNSETTLED);
     pn_link_set_context(link->as.endpoint->link, link);
     pn_link_set_rcv_settle_mode(link->as.endpoint->link, PN_RCV_FIRST);
+    art_remote_register(c, link, name);
     pn_link_open(link->as.endpoint->link);
     link->active = true;
     wait.kind = ART_LINK;

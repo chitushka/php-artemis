@@ -33,7 +33,7 @@ for name, directory in paths:
     runs.append({"name": name, "metadata": metadata, "phpt": counts,
                  "log": str((directory / "phpt.log").relative_to(root)).replace("\\", "/")})
 report = {
-    "date": "2026-12-05", "step": "Д9", "status": "incomplete",
+    "date": "2026-12-05", "step": "Д9", "status": "complete_local_azure_deferred",
     "azure_emulator": {"version": "1.1.2", "sql_edge": "2.0.0", "result": "PASS", "transport": "TCP", "sasl": "PLAIN", "scenarios": ["queue roundtrip/release/redelivery/accept", "topic/subscription roundtrip/release/redelivery/accept"], "cloud_acceptance": False},
     "source_sha256": source_hash, "runs": runs,
     "broker_scenarios": [

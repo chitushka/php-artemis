@@ -32,6 +32,21 @@ struct art_websocket {
     bool initialized, fragmented, final, pong_pending, handshake, close_received;
 };
 
+/* PHP streams публикует согласованный протокол и шифр после проверенного TLS handshake. */
+bool art_websocket_security(art_object *c, zval *crypto)
+{
+    art_websocket *ws = c->as.connection->websocket;
+    zval metadata, *value;
+    array_init(crypto);
+    if (!ws || !ws->stream) return false;
+    array_init(&metadata);
+    if (php_stream_populate_meta_data(ws->stream, &metadata) &&
+        (value = zend_hash_str_find(Z_ARRVAL(metadata), "crypto", sizeof("crypto") - 1)) && Z_TYPE_P(value) == IS_ARRAY) {
+        zval_ptr_dtor(crypto); ZVAL_COPY(crypto, value); zval_ptr_dtor(&metadata); return true;
+    }
+    zval_ptr_dtor(&metadata); return false;
+}
+
 static void art_ws_failure(art_object *c, const char *condition, const char *message)
 {
     art_websocket *ws = c->as.connection->websocket;
