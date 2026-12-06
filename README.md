@@ -94,7 +94,7 @@ $c->putToken('sb://example.servicebus.windows.net/orders', $sasToken,
 `up -d sql servicebus`, затем `run --rm test` и `down -v` с этим compose-файлом.
 Эмулятор проверяется отдельно от облака: он не поддерживает WSS и Entra ID.
 Фактические результаты приведены в [TESTING.md](TESTING.md). Облачная приёмка по решению
-пользователя перенесена в последний предрелизный пункт и не блокирует Д9–Д11.
+пользователя перенесена в последний предрелизный пункт и не блокирует Д9–Д13.
 
 ## Сборка
 
@@ -297,11 +297,16 @@ MODIFIED=0x27; 0 — не определён), outcomeUnknown и results для 
   Стандартные свойства: subject, contentType, address, replyTo, идентификаторы.
 - set/getAnnotations — message-annotations с ASCII symbol ключами и вложенными
   значениями. getDeliveryCount/isRedelivered используют заголовок брокера.
-- toEncoded / Message::fromEncoded дают полный AMQP wire-формат. До Proton decode
-  проверяются границы, UTF-8, глубина ≤16, сложность ≤4096 узлов, размер ≤16 МиБ.
-  AMQP arrays и многосекционные тела не поддерживаются; decimal/timestamp/char
-  не представлены в PHP. Ручной режим позволяет исследовать wire и решить судьбу
-  сообщения без автоматического ACCEPTED.
+- Полный типизированный API: getSections/setSections, getSection/setSection,
+  все пять getHeaderFields и тринадцать getPropertyFields. Поддерживаются все
+  типы AMQP 1.0, arrays/described, decimal, точные timestamp и многосекционные тела.
+  Формат значений, пример и правила совместимости: [MESSAGES.md](MESSAGES.md).
+- fromEncoded/toEncoded сохраняют исходное кодирование; getReceivedEncoded даёт
+  неизменные принятые байты. Sender::getLastDelivery, строка sendBatch и
+  Operation::getDelivery дают снимок конкретной отправки. Delivery::getInfo
+  раскрывает tag, доступный message-format и состояния settlement/outcome.
+  Все секции проверяются до автоматического ACCEPTED; пределы — 16 MiB,
+  глубина 16 и 4096 узлов. Доступность метаданных по режимам: [MESSAGES.md](MESSAGES.md).
 
 ## Сетевой цикл и ограничения
 
@@ -510,8 +515,11 @@ scripts/fuzz.sh запускает 100000 детерминированных м�
 
 Модули: artemis.c — регистрация; src/artemis_objects.c — владение/GC;
 artemis_transport.c — proactor; artemis_bindings.c — транспортный PHP API;
-artemis_message.c — кодек; artemis_values.c — типы/опции/совместимость;
-artemis_wire.c — независимая C99-проверка wire.
+artemis_message.c — совместимый кодек; artemis_values.c — типы/опции/совместимость;
+artemis_wire.c — UTF-8; artemis_wire_scan.c — независимая C99-проверка wire;
+artemis_sections.c и artemis_value_codec.c — полные секции и точные типы;
+artemis_message_wire.c — исходные байты/изменения секций;
+artemis_delivery_info.c — снимки отправок и метаданные доставки.
 artemis_failover.c — перебор серверов/восстановление; artemis_transaction.c — coordinator;
 artemis_websocket.c — WS/WSS driver; artemis_async.c — Operation; artemis_pool.c — пул.
 Результаты: [PLAN.md](PLAN.md), [матрица и границы проверки](TESTING.md),

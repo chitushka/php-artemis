@@ -87,18 +87,21 @@ typedef struct {
 
 typedef struct {
     pn_delivery_t *delivery;
-    bool settled;
+    bool settled, outgoing;
     uint64_t settlement;
     void *transaction;
 } art_delivery_state;
 
-enum { ART_REF_PARENT, ART_REF_ROOT, ART_REF_PAYLOAD, ART_REF_REMOTE, ART_REF_COUNT };
+enum { ART_REF_PARENT, ART_REF_ROOT, ART_REF_PAYLOAD, ART_REF_REMOTE, ART_REF_CAPTURE, ART_REF_COUNT };
 
 /* Настоящий массив zval позволяет GC обходить ссылки без арифметики между членами структуры. */
 struct art_object {
     zval refs[ART_REF_COUNT];
     bool active, failed;
     zend_string *error, *condition;
+    zend_string *message_wire, *received_wire, *prepared_wire;
+    bool native_dirty;
+    size_t property_count;
     union {
         art_connection_state *connection;
         art_endpoint_state *endpoint;
@@ -114,7 +117,8 @@ struct art_object {
 typedef enum { ART_OPEN, ART_SESSION, ART_LINK, ART_SEND, ART_RECEIVE, ART_CLOSE, ART_POLL, ART_BATCH } art_wait_kind;
 
 typedef struct {
-    pn_message_t *message;
+    art_object *message;
+    zval capture;
     pn_delivery_t *delivery;
     char *buffer;
     size_t capacity, length, offset;
@@ -139,6 +143,7 @@ typedef struct {
     uint64_t expected;
     zend_string *transaction_id;
     zend_string *declared_id;
+    art_object *capture;
     char tag[32];
 } art_wait;
 
@@ -228,6 +233,7 @@ void art_remote_register(art_object *c, art_object *endpoint, const char *name);
 void art_remote_forget(art_object *c, art_object *endpoint);
 void art_remote_refresh(art_object *c);
 void art_remote_snapshot(art_object *o);
+void art_remote_delivery(art_object *receiver, pn_delivery_t *delivery, zval *output);
 PHP_METHOD(Artemis_Endpoint, getRemoteInfo);
 void art_connection_init(art_object *o, zend_long timeout, zval *options);
 void art_connection_open(art_object *c, zend_string *host, zend_long port, zend_string *username, zend_string *password);
@@ -250,6 +256,40 @@ void art_pool_clear(art_pool_entry **pool, size_t *count);
 zend_long art_operations_timeout(art_object *c, zend_long timeout);
 void art_delivery_finish(INTERNAL_FUNCTION_PARAMETERS, uint64_t outcome);
 bool art_body(pn_message_t *message, zend_string *body);
+bool art_typed_from_data(pn_data_t *data, zval *output, unsigned depth, size_t *nodes);
+zend_string *art_value_encode(zval *node, size_t budget[2]);
+bool art_value_decode(const char *bytes, size_t size, zval *output);
+bool art_sections_decode(const char *bytes, size_t length, zval *output);
+zend_string *art_sections_encode(zval *sections);
+zval *art_typed_member(zval *node, const char *name);
+bool art_typed_is(zval *node, const char *type);
+bool art_message_native(art_object *message);
+zend_string *art_message_current(art_object *message);
+bool art_message_import(art_object *message, const char *bytes, size_t length, bool received);
+bool art_message_encode(art_object *message, size_t limit, char **buffer, size_t *capacity, size_t *length);
+bool art_message_patch(art_object *message, unsigned section, int field);
+void art_message_snapshot(art_object *message, zval *output);
+const char *const *art_message_field_names(unsigned id, size_t *count);
+bool art_message_single_body(art_object *message);
+bool art_message_cstring(art_object *message, int field);
+bool art_message_legacy_size(zval *value);
+PHP_METHOD(Artemis_Message, getSections);
+PHP_METHOD(Artemis_Message, setSections);
+PHP_METHOD(Artemis_Message, getSection);
+PHP_METHOD(Artemis_Message, setSection);
+PHP_METHOD(Artemis_Message, getHeaderFields);
+PHP_METHOD(Artemis_Message, setHeaderFields);
+PHP_METHOD(Artemis_Message, getPropertyFields);
+PHP_METHOD(Artemis_Message, setPropertyFields);
+PHP_METHOD(Artemis_Message, getReceivedEncoded);
+PHP_METHOD(Artemis_Message, getPreparedEncoded);
+void art_delivery_prepare(zval *sender, art_object *message, zval *output);
+void art_delivery_record(art_object *delivery, pn_delivery_t *native, const char *phase, bool settled, bool unknown, uint64_t outcome);
+void art_delivery_failed(art_object *delivery, bool unknown);
+PHP_METHOD(Artemis_Delivery, getInfo);
+PHP_METHOD(Artemis_Sender, getLastDelivery);
+PHP_METHOD(Artemis_Operation, getDelivery);
+PHP_METHOD(Artemis_Message, getDeliveryInfo);
 int art_put_scalar(pn_data_t *data, zval *value);
 bool art_get_scalar(pn_data_t *data, zval *value);
 bool art_automatic_message(pn_message_t *message);

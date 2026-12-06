@@ -10,7 +10,7 @@ while ($client = @stream_socket_accept($server, 30)) {
     $request = fgets($client); $headers = ''; $length = 0;
     while (($line = fgets($client)) !== false && $line !== "\r\n") { $headers .= $line; if (stripos($line, 'Content-Length:') === 0) $length = (int) substr($line, 15); }
     $body = ''; while (strlen($body) < $length && !feof($client)) $body .= fread($client, $length - strlen($body));
-    $path = explode(' ', $request)[1]; $status = 200; $extra = ''; $response = '{}'; $declared = null;
+    $path = explode(' ', $request)[1]; $status = 200; $extra = ''; $response = '{}'; $declared = null; $delayBody = false;
     if (strpos($headers, "Authorization: Basic dXNlcjpzZWNyZXQ=") === false && strpos($headers, "Authorization: Bearer synthetic-token") === false && strpos($path, '/auth') === 0) $status = 403;
     elseif (strpos($path, '/jolokia') === 0) {
         if (strpos($request, 'POST ') !== 0 || !preg_match('/"type":"(list|read|search)"/', $body)) $status = 405;
@@ -44,12 +44,14 @@ while ($client = @stream_socket_accept($server, 30)) {
         $response = $cases[$mode] ?? '{}';
         if (preg_match('/^[0-9]+$/D', $mode)) $status = (int) $mode;
         if ($mode === 'redirect') { $status = 302; $extra = "Location: http://attacker.invalid/credentials\r\n"; }
-        if ($mode === 'timeout') usleep(300000);
+        if ($mode === 'timeout') $delayBody = true;
         if ($mode === 'short') { $response = '{}'; $declared = 999; }
     }
-    $wire="HTTP/1.1 $status Test\r\nContent-Type: application/json\r\nConnection: close\r\n" . $extra . 'Content-Length: ' . ($declared ?? strlen($response)) . "\r\n\r\n" . $response;
+    $wire="HTTP/1.1 $status Test\r\nContent-Type: application/json\r\nConnection: close\r\n" . $extra . 'Content-Length: ' . ($declared ?? strlen($response)) . "\r\n\r\n" . ($delayBody ? '' : $response);
     // Поток может принять только часть большого ответа даже в блокирующем режиме.
     $offset=0;
     while ($offset<strlen($wire)) { $written=@fwrite($client,substr($wire,$offset)); if (!$written) break; $offset+=$written; }
+    // Задержка тела проверяет timed_out открытого потока без погрешности таймера открытия Windows.
+    if ($delayBody) { usleep(300000); @fwrite($client,$response); }
     fclose($client);
 }

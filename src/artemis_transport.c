@@ -94,6 +94,7 @@ int art_batch_progress(art_object *c, art_wait *w)
         condition = pn_disposition_condition(pn_delivery_remote(item->delivery));
         name = pn_condition_get_name(condition);
         if (name) item->condition = zend_string_init(name, strlen(name), 0);
+        if (!Z_ISUNDEF(item->capture)) art_delivery_record(ART_OBJ(&item->capture),item->delivery,"settled",true,outcome==0 || outcome==PN_RECEIVED,outcome);
         pn_delivery_settle(item->delivery);
         item->delivery = NULL; item->done = true;
         w->active--; w->completed++; w->inflight_bytes -= item->length;
@@ -112,18 +113,20 @@ int art_batch_progress(art_object *c, art_wait *w)
                 size_t limit = c->as.connection->max_message < c->as.connection->max_buffered ? c->as.connection->max_message : c->as.connection->max_buffered;
                 uint64_t remote_limit = pn_link_remote_max_message_size(w->object->as.endpoint->link);
                 if (remote_limit && remote_limit < limit) limit = (size_t) remote_limit;
-                if (!art_encode(item->message, limit, &item->buffer, &item->capacity, &item->length)) {
+                if (!art_message_encode(item->message, limit, &item->buffer, &item->capacity, &item->length)) {
                     if (EG(exception)) zend_clear_exception();
                     item->invalid = true; item->done = true;
                     if (item->buffer) { efree(item->buffer); item->buffer = NULL; }
                     w->next++; w->completed++; continue;
                 }
+                {zval sender;ZVAL_OBJ(&sender,&w->object->std);art_delivery_prepare(&sender,item->message,&item->capture);}
             }
             if (item->length > c->as.connection->max_buffered - w->inflight_bytes) break;
             (void) snprintf(item->tag, sizeof(item->tag), "%llu", (unsigned long long) ++c->as.connection->sequence);
             item->delivery = pn_delivery(w->object->as.endpoint->link, pn_dtag(item->tag, strlen(item->tag)));
             if (!item->delivery) { art_throw("Не удалось создать доставку пакета"); return -1; }
             item->started = true;
+            art_delivery_record(ART_OBJ(&item->capture),item->delivery,"transferring",false,false,0);
             w->active++; w->inflight_bytes += item->length;
         }
         sent = pn_link_send(w->object->as.endpoint->link, item->buffer + item->offset, item->length - item->offset);
@@ -132,6 +135,7 @@ int art_batch_progress(art_object *c, art_wait *w)
         if (item->offset != item->length) break;
         if (!pn_link_advance(w->object->as.endpoint->link)) { art_throw("Не удалось завершить доставку пакета"); return -1; }
         item->advanced = true;
+        art_delivery_record(ART_OBJ(&item->capture),item->delivery,"sent",false,false,0);
         efree(item->buffer); item->buffer = NULL;
         w->next++;
     }
@@ -152,6 +156,7 @@ void art_settle_delivery(art_object *delivery, uint64_t outcome)
     session = Z_ISUNDEF(receiver->refs[ART_REF_PARENT]) ? NULL : ART_OBJ(&receiver->refs[ART_REF_PARENT]);
     if (c->active && c->as.connection && c->as.connection->connection && receiver->as.endpoint && receiver->as.endpoint->link && session && session->as.endpoint && session->as.endpoint->session && delivery->as.delivery->delivery) {
         pn_delivery_update(delivery->as.delivery->delivery, outcome);
+        art_delivery_record(delivery,delivery->as.delivery->delivery,"settled",true,false,outcome);
         pn_delivery_settle(delivery->as.delivery->delivery);
     }
     delivery->as.delivery->delivery = NULL;
@@ -206,6 +211,7 @@ int art_progress(art_object *c, art_wait *w)
                 return -1;
             }
             if (w->transaction_id && !art_transaction_state(w->delivery, w->transaction_id, 0)) return -1;
+            art_delivery_record(w->capture,w->delivery,"transferring",false,false,0);
         }
         if (!w->advanced) {
             ssize_t sent = pn_link_send(o->as.endpoint->link, w->bytes + w->offset, w->size - w->offset);
@@ -220,12 +226,14 @@ int art_progress(art_object *c, art_wait *w)
                     return -1;
                 }
                 w->advanced = true;
+                art_delivery_record(w->capture,w->delivery,"sent",false,false,0);
             }
         }
         if ((pn_delivery_remote_state(w->delivery) != 0 && pn_delivery_remote_state(w->delivery) != PN_RECEIVED) || pn_delivery_settled(w->delivery)) {
             uint64_t outcome = pn_delivery_remote_state(w->delivery);
             if (w->transaction_id && outcome == 0x34) outcome = art_transaction_outcome(w->delivery, w->transaction_id);
             if (w->expected == 0x33 && outcome == 0x33 && !art_transaction_declared(w->delivery, &w->declared_id)) outcome = 0;
+            art_delivery_record(w->capture,w->delivery,"settled",true,outcome==0 || outcome==PN_RECEIVED,outcome);
             if (outcome != (w->expected ? w->expected : PN_ACCEPTED)) {
                 pn_condition_t *condition = pn_disposition_condition(pn_delivery_remote(w->delivery));
                 art_raise(art_delivery_error_ce, "Брокер отклонил доставку", "send",

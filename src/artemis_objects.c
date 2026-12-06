@@ -141,8 +141,12 @@ void art_free(zend_object *object)
     if (!Z_ISUNDEF(o->refs[ART_REF_PAYLOAD])) zval_ptr_dtor(&o->refs[ART_REF_PAYLOAD]);
     ZVAL_UNDEF(&o->refs[ART_REF_PAYLOAD]);
     if (!Z_ISUNDEF(o->refs[ART_REF_REMOTE])) zval_ptr_dtor(&o->refs[ART_REF_REMOTE]);
+    if (!Z_ISUNDEF(o->refs[ART_REF_CAPTURE])) zval_ptr_dtor(&o->refs[ART_REF_CAPTURE]);
     if (o->error) zend_string_release(o->error);
     if (o->condition) zend_string_release(o->condition);
+    if (o->message_wire) zend_string_release(o->message_wire);
+    if (o->received_wire) zend_string_release(o->received_wire);
+    if (o->prepared_wire) zend_string_release(o->prepared_wire);
     zend_object_std_dtor(object);
 }
 /* Сигнатура get_gc изменилась в PHP 8; внутренний родитель виден сборщику циклов. */

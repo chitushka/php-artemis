@@ -33,6 +33,7 @@ static void art_operation_error(art_operation_state *state, zend_class_entry *ce
     ZVAL_STRING(&value, phase); art_write(art_exception_ce, exception, "phase", &value); zval_ptr_dtor(&value);
     ZVAL_BOOL(&value, unknown); art_write(art_exception_ce, exception, "outcomeUnknown", &value);
     state->error = true;
+    art_delivery_failed(state->wait.capture,unknown);
 }
 
 static void art_operation_capture(art_operation_state *state)
@@ -43,6 +44,7 @@ static void art_operation_capture(art_operation_state *state)
     Z_ADDREF_P(payload);
     zend_clear_exception();
     state->error = true;
+    art_delivery_failed(state->wait.capture,state->wait.delivery!=NULL || state->wait.unknown);
 }
 
 void art_operations_disconnect(art_object *c)
@@ -130,12 +132,14 @@ PHP_METHOD(Artemis_Sender, sendAsync)
         Z_PARAM_OBJECT_OF_CLASS(message, art_message_ce)
     ZEND_PARSE_PARAMETERS_END();
     if (!art_require(ART_OBJ(ZEND_THIS), &c)) return;
-    if (!art_encode(ART_OBJ(message)->as.message, c->as.connection->max_message, &buffer, &capacity, &length)) {
+    if (!art_message_encode(ART_OBJ(message), c->as.connection->max_message, &buffer, &capacity, &length)) {
         if (buffer) efree(buffer);
         return;
     }
     state = art_operation_create(ZEND_THIS, c, c->as.connection->timeout, return_value);
     if (!state) { efree(buffer); return; }
+    art_delivery_prepare(ZEND_THIS,ART_OBJ(message),&ART_OBJ(return_value)->refs[ART_REF_CAPTURE]);
+    state->wait.capture=ART_OBJ(&ART_OBJ(return_value)->refs[ART_REF_CAPTURE]);
     state->buffer = buffer; state->wait.kind = ART_SEND; state->wait.bytes = buffer; state->wait.size = length;
 }
 

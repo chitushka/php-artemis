@@ -17,6 +17,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include "sections.h"
 
 /* Управляемый партнёр воспроизводит последовательности кадров без настоящего брокера. */
 typedef struct {
@@ -37,7 +38,7 @@ static void send_message(peer *p, pn_link_t *link)
 {
     char tag[32];
     pn_delivery_t *delivery;
-    if (pn_link_credit(link) < 1 || p->phase != 0 || p->size == 0) return;
+    if (pn_link_credit(link) < 1 || p->phase != 0 || (p->size == 0 && strcmp(p->mode,"empty")!=0)) return;
     (void) snprintf(tag, sizeof(tag), "%u", ++p->sequence);
     delivery = pn_delivery(link, pn_dtag(tag, strlen(tag)));
     if (!delivery) exit(2);
@@ -50,7 +51,7 @@ static void send_message(peer *p, pn_link_t *link)
     } else {
         if (pn_link_send(link, p->encoded, p->size) < 0) exit(2);
         (void) pn_link_advance(link);
-        pn_delivery_settle(delivery);
+        if(strncmp(p->mode,"sections-",9)!=0 && strncmp(p->mode,"invalid-",8)!=0)pn_delivery_settle(delivery);
         p->phase = 2;
     }
 }
@@ -129,7 +130,7 @@ static void handle(peer *p, pn_event_t *event)
                     size_t count = pending < sizeof(buffer) ? pending : sizeof(buffer);
                     ssize_t received = pn_link_recv(link, buffer, count);
                     if (received <= 0) exit(2);
-                    if (strcmp(p->mode, "interop") == 0 || strncmp(p->mode, "tx-", 3) == 0 || strncmp(p->mode, "tls-cbs", 7) == 0) {
+                    if (strcmp(p->mode, "interop") == 0 || strncmp(p->mode, "sections-", 9) == 0 || strncmp(p->mode, "tx-", 3) == 0 || strncmp(p->mode, "tls-cbs", 7) == 0) {
                         if ((size_t) received > sizeof(p->incoming) - p->incoming_length) exit(2);
                         memcpy(p->incoming + p->incoming_length, buffer, (size_t) received);
                         p->incoming_length += (size_t) received;
@@ -183,6 +184,10 @@ static void handle(peer *p, pn_event_t *event)
                         } else exit(2);
                         break;
                     }
+                    if(strncmp(p->mode,"sections-",9)==0){
+                        if(p->incoming_length!=p->size || memcmp(p->incoming,p->encoded,p->size)!=0)exit(3);
+                        puts("ROUNDTRIP");fflush(stdout);p->incoming_length=0;
+                    }
                     if (strcmp(p->mode, "received") == 0) {
                         pn_delivery_update(delivery, PN_RECEIVED);
                         p->pending = delivery;
@@ -212,6 +217,11 @@ static void handle(peer *p, pn_event_t *event)
                     }
                 }
             } else if (pn_link_is_sender(link) && pn_delivery_updated(delivery)) {
+                if(strncmp(p->mode,"sections-",9)==0 || strncmp(p->mode,"invalid-",8)==0){
+                    uint64_t expected=strncmp(p->mode,"invalid-",8)==0?PN_REJECTED:PN_ACCEPTED;
+                    if(pn_delivery_remote_state(delivery)!=expected)exit(3);
+                    puts(expected==PN_ACCEPTED?"ACCEPTED":"REJECTED");fflush(stdout);
+                }
                 pn_delivery_settle(delivery);
             }
             break;
@@ -304,6 +314,10 @@ int main(int argc, char **argv)
         p.size += sizeof(section) - 1;
     }
     pn_message_free(message);
+    if(strncmp(p.mode,"sections-",9)==0 && !section_test_fixture(p.encoded,sizeof(p.encoded),&p.size,p.mode+9,false))return 2;
+    if(strcmp(p.mode,"invalid-application")==0){static const char bad[]="\x00\x53\x74\xc1\x05\x02\xa1\x01x\x45";memcpy(p.encoded,bad,sizeof(bad)-1);p.size=sizeof(bad)-1;}
+    if(strcmp(p.mode,"invalid-header")==0){static const char bad[]="\x00\x53\x70\xc0\x02\x01\x43";memcpy(p.encoded,bad,sizeof(bad)-1);p.size=sizeof(bad)-1;}
+    if(strcmp(p.mode,"empty")==0)p.size=0;
     if (strncmp(p.mode, "tls-cbs", 7) == 0) p.size = 0;
     pn_proactor_listen(p.proactor, pn_listener(), "127.0.0.1:0", 8);
     for (;;) {

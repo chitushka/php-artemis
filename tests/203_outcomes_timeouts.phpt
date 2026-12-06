@@ -7,7 +7,7 @@
 require __DIR__ . '/peer.inc';
 foreach (['rejected', 'released', 'modified'] as $mode) {
     withPeer($mode, function ($port) use ($mode) {
-        $c = new Artemis\Connection(1000); $c->open('127.0.0.1', $port);
+        $c = new Artemis\Connection(getenv('VALGRIND')==='1'?15000:1000); $c->open('127.0.0.1', $port);
         $w = $c->createSession()->createSender('queue');
         try { $w->send(new Artemis\Message()); throw new RuntimeException('Ожидался outcome'); }
         catch (Artemis\DeliveryException $e) {
@@ -25,7 +25,7 @@ withPeer('no-credit', function ($port) {
     check($c->isOpen()); $c->close();
 });
 withPeer('unknown', function ($port) {
-    $c = new Artemis\Connection(500); $c->open('127.0.0.1', $port);
+    $c = new Artemis\Connection(getenv('VALGRIND')==='1'?15000:500); $c->open('127.0.0.1', $port);
     $w = $c->createSession()->createSender('queue');
     try { $w->send(new Artemis\Message()); throw new RuntimeException('Ожидался разрыв'); }
     catch (Artemis\ConnectionException $e) { check($e->outcomeUnknown && $e->phase === 'send'); }

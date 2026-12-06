@@ -384,6 +384,7 @@ PHP_METHOD(Artemis_Session, createReceiver)
 PHP_METHOD(Artemis_Sender, send)
 {
     zval *message = NULL;
+    zval capture;
     art_object *o = ART_OBJ(ZEND_THIS), *c;
     size_t size = 0;
     int result;
@@ -393,7 +394,8 @@ PHP_METHOD(Artemis_Sender, send)
     ZEND_PARSE_PARAMETERS_END();
     (void) return_value;
     if (!art_require(o, &c)) return;
-    if (!art_encode(ART_OBJ(message)->as.message, c->as.connection->max_message, &o->as.endpoint->buffer, &o->as.endpoint->capacity, &size)) return;
+    if (!art_message_encode(ART_OBJ(message), c->as.connection->max_message, &o->as.endpoint->buffer, &o->as.endpoint->capacity, &size)) return;
+    art_delivery_prepare(ZEND_THIS, ART_OBJ(message), &capture); wait.capture=ART_OBJ(&capture);
     wait.kind = ART_SEND;
     wait.object = o;
     wait.bytes = o->as.endpoint->buffer;
@@ -403,9 +405,11 @@ PHP_METHOD(Artemis_Sender, send)
     if (result <= 0) {
         /* После неопределённого исхода отправки соединение нельзя использовать повторно. */
         bool unknown = wait.unknown || wait.delivery != NULL;
+        art_delivery_failed(wait.capture, unknown);
         if (c->failed || unknown) art_disconnect(c);
         if (result == 0) art_raise(art_timeout_ce, unknown ? "Истёк таймаут отправки; результат доставки неизвестен" : "Истёк таймаут ожидания кредита", "send", NULL, 0, unknown);
     }
+    zval_ptr_dtor(&capture);
 }
 
 /* Ручной режим удерживает delivery до явного settlement и не теряет связь с родителем. */
@@ -444,7 +448,7 @@ void art_receive_result(zval *receiver, pn_delivery_t *native_delivery, bool man
     object_init_ex(return_value, art_message_ce);
     message = ART_OBJ(return_value);
     if (message->as.message == NULL) return;
-    if (!art_wire_validate(o->as.endpoint->buffer, o->as.endpoint->length, 4096, 16) || pn_message_decode(message->as.message, o->as.endpoint->buffer ? o->as.endpoint->buffer : "", o->as.endpoint->length) != 0) {
+    if (!art_message_import(message, o->as.endpoint->buffer ? o->as.endpoint->buffer : "", o->as.endpoint->length, true)) {
         pn_delivery_update(native_delivery, PN_REJECTED);
         pn_delivery_settle(native_delivery);
         o->as.endpoint->length = 0;
@@ -452,9 +456,7 @@ void art_receive_result(zval *receiver, pn_delivery_t *native_delivery, bool man
         return;
     }
     {
-        pn_data_t *properties = pn_message_properties(message->as.message);
-        pn_data_rewind(properties);
-        if (pn_data_next(properties) && (pn_data_type(properties) != PN_MAP || pn_data_get_map(properties) / 2 > c->as.connection->max_properties)) {
+        if (message->property_count > c->as.connection->max_properties) {
             pn_delivery_update(native_delivery, PN_REJECTED);
             pn_delivery_settle(native_delivery);
             o->as.endpoint->length = 0;
@@ -462,7 +464,7 @@ void art_receive_result(zval *receiver, pn_delivery_t *native_delivery, bool man
             return;
         }
     }
-    if (manual) {
+    {
         zval value;
         art_object *delivery;
         ZVAL_COPY_VALUE(&value, return_value);
@@ -472,18 +474,21 @@ void art_receive_result(zval *receiver, pn_delivery_t *native_delivery, bool man
         ZVAL_COPY(&delivery->refs[ART_REF_ROOT], &o->refs[ART_REF_ROOT]);
         ZVAL_COPY_VALUE(&delivery->refs[ART_REF_PAYLOAD], &value);
         delivery->as.delivery->delivery = native_delivery;
-        o->as.endpoint->unsettled++;
-        (void) pn_link_advance(o->as.endpoint->link);
-    } else {
-        if (!art_automatic_message(message->as.message)) {
-            pn_delivery_update(native_delivery, PN_REJECTED);
-            pn_delivery_settle(native_delivery);
-            o->as.endpoint->length = 0;
-            if (!EG(exception)) art_raise(art_delivery_error_ce, "Сообщение содержит неподдерживаемые значения автоматического приёма; используйте receiveDelivery", "receive", NULL, PN_REJECTED, false);
-            return;
+        art_delivery_record(delivery,native_delivery,"received",false,false,0);
+        {
+            zval *format=art_typed_member(&delivery->refs[ART_REF_REMOTE],"messageFormat"),*node=art_typed_member(format,"value"),*number=art_typed_member(node,"value");
+            if(number && Z_TYPE_P(number)==IS_STRING && !zend_string_equals_literal(Z_STR_P(number),"0")){
+                pn_delivery_update(native_delivery,PN_REJECTED);art_delivery_record(delivery,native_delivery,"settled",true,false,PN_REJECTED);pn_delivery_settle(native_delivery);
+                delivery->as.delivery->delivery=NULL;delivery->as.delivery->settled=true;delivery->as.delivery->settlement=PN_REJECTED;o->as.endpoint->length=0;
+                art_raise(art_delivery_error_ce,"Поддерживается только message-format=0","receive","amqp:not-implemented",PN_REJECTED,false);return;
+            }
         }
-        pn_delivery_update(native_delivery, PN_ACCEPTED);
-        pn_delivery_settle(native_delivery);
+        if(manual){o->as.endpoint->unsettled++;(void)pn_link_advance(o->as.endpoint->link);}
+        else{
+            pn_delivery_update(native_delivery,PN_ACCEPTED);art_delivery_record(delivery,native_delivery,"accepted",true,false,PN_ACCEPTED);pn_delivery_settle(native_delivery);
+            delivery->as.delivery->delivery=NULL;delivery->as.delivery->settled=true;delivery->as.delivery->settlement=PN_ACCEPTED;
+            ZVAL_COPY(&value,&delivery->refs[ART_REF_PAYLOAD]);zval_ptr_dtor(return_value);ZVAL_COPY_VALUE(return_value,&value);
+        }
     }
     o->as.endpoint->length = 0;
     if (o->as.endpoint->capacity > 65536) { efree(o->as.endpoint->buffer); o->as.endpoint->buffer = NULL; o->as.endpoint->capacity = 0; }
@@ -545,6 +550,7 @@ PHP_METHOD(Artemis_Delivery, getMessage)
     art_object *o = ART_OBJ(ZEND_THIS);
     ZEND_PARSE_PARAMETERS_NONE();
     if (Z_ISUNDEF(o->refs[ART_REF_PAYLOAD])) { art_throw("Delivery не инициализирован"); return; }
+    if (o->as.delivery->outgoing) { art_message_snapshot(ART_OBJ(&o->refs[ART_REF_PAYLOAD]), return_value); return; }
     RETURN_ZVAL(&o->refs[ART_REF_PAYLOAD], 1, 0);
 }
 
@@ -553,6 +559,7 @@ void art_delivery_finish(INTERNAL_FUNCTION_PARAMETERS, uint64_t outcome)
     art_object *o = ART_OBJ(ZEND_THIS), *c;
     ZEND_PARSE_PARAMETERS_NONE();
     (void) return_value;
+    if (o->as.delivery->outgoing) { art_throw("Исходящая Delivery доступна только для чтения"); return; }
     if (Z_ISUNDEF(o->refs[ART_REF_PARENT])) { art_throw("Delivery не инициализирован"); return; }
     if (o->as.delivery->transaction) { art_throw("Доставкой управляет активная Transaction"); return; }
     if (o->as.delivery->settled) {
@@ -597,7 +604,7 @@ PHP_METHOD(Artemis_Sender, sendBatch)
     wait.items = ecalloc(wait.count, sizeof(*wait.items));
     ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(messages), message) {
         ZVAL_DEREF(message);
-        wait.items[i++].message = ART_OBJ(message)->as.message;
+        wait.items[i].message = ART_OBJ(message); ZVAL_UNDEF(&wait.items[i].capture); i++;
     } ZEND_HASH_FOREACH_END();
     wait.kind = ART_BATCH; wait.object = ART_OBJ(ZEND_THIS);
     result = art_pump(c, &wait, c->as.connection->timeout);
@@ -610,6 +617,10 @@ PHP_METHOD(Artemis_Sender, sendBatch)
         zval row;
         array_init(&row);
         add_assoc_string(&row, "outcome", outcome);
+        if (!Z_ISUNDEF(item->capture)) {
+            zval copy;if(!item->done)art_delivery_failed(ART_OBJ(&item->capture),item->started);
+            ZVAL_COPY(&copy,&item->capture);add_assoc_zval(&row,"delivery",&copy);zval_ptr_dtor(&item->capture);
+        } else add_assoc_null(&row,"delivery");
         if (item->condition) add_assoc_str(&row, "conditionName", zend_string_copy(item->condition));
         else if (item->invalid) add_assoc_string(&row, "conditionName", "local:invalid-message");
         else add_assoc_null(&row, "conditionName");

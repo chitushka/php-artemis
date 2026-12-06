@@ -142,6 +142,7 @@ PHP_METHOD(Artemis_Session, beginTransaction)
 PHP_METHOD(Artemis_Transaction, send)
 {
     zval *sender = NULL, *message = NULL;
+    zval capture;
     art_object *o = ART_OBJ(ZEND_THIS), *c, *sender_c;
     art_wait wait = {0};
     char *buffer = NULL;
@@ -156,20 +157,23 @@ PHP_METHOD(Artemis_Transaction, send)
     if (Z_OBJ(ART_OBJ(sender)->refs[ART_REF_PARENT]) != Z_OBJ(o->refs[ART_REF_PARENT])) {
         art_throw("Транзакционная отправка требует Sender той же Session"); return;
     }
-    if (!art_encode(ART_OBJ(message)->as.message, c->as.connection->max_message, &buffer, &capacity, &length)) {
+    if (!art_message_encode(ART_OBJ(message), c->as.connection->max_message, &buffer, &capacity, &length)) {
         if (buffer) efree(buffer);
         return;
     }
     wait.kind = ART_SEND; wait.object = ART_OBJ(sender); wait.bytes = buffer; wait.size = length;
+    art_delivery_prepare(sender,ART_OBJ(message),&capture);wait.capture=ART_OBJ(&capture);
     wait.transaction_id = o->as.endpoint->transaction_id;
     result = art_pump(c, &wait, c->as.connection->timeout);
     efree(buffer);
     if (result <= 0) {
         bool unknown = wait.unknown || wait.delivery != NULL;
+        art_delivery_failed(wait.capture,unknown);
         o->failed = true;
         if (unknown || c->failed) art_disconnect(c);
         if (result == 0) art_raise(art_timeout_ce, "Истёк таймаут транзакционной отправки", "transaction-send", NULL, 0, unknown);
     }
+    zval_ptr_dtor(&capture);
 }
 
 /** Привязывает подтверждение к транзакции; Delivery удерживается до commit/rollback. */

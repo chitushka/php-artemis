@@ -6,7 +6,7 @@
 <?php
 require __DIR__ . '/peer.inc';
 withPeer('interop', function ($port) {
-    $c = new Artemis\Connection(1000); $c->open('127.0.0.1', $port); $s = $c->createSession();
+    $c = new Artemis\Connection(getenv('VALGRIND')==='1'?15000:1000); $c->open('127.0.0.1', $port); $s = $c->createSession();
     $r = $s->createReceiver('queue'); $w = $s->createSender('queue');
     $w->send((new Artemis\Message('php'))->setMessageIdValue(new Artemis\AmqpValue('uuid', '00112233-4455-6677-8899-aabbccddeeff'))
         ->setProperties(['maximum' => new Artemis\AmqpValue('ulong', '18446744073709551615')]));

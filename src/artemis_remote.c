@@ -7,6 +7,13 @@
 #define ART_META_RECORDS 1024u
 
 typedef struct { char *bytes; size_t length; uint64_t revision, observed; unsigned channel; } art_remote_frame;
+typedef struct art_remote_transfer art_remote_transfer;
+struct art_remote_transfer {
+    art_remote_transfer *next;
+    art_remote_record *owner;
+    art_remote_frame frame;
+    unsigned char tag[256];size_t tag_size;
+};
 struct art_remote_record {
     art_remote_record *next;
     pn_session_t *session;
@@ -17,6 +24,8 @@ struct art_remote_record {
 /* Callback Proton не обращается к Zend: этот контекст переносится вместе с persistent-транспортом. */
 struct art_observer {
     art_remote_record root, *records;
+    art_remote_transfer *transfers;
+    size_t transfer_count;
     unsigned char frame[ART_META_FRAME];
     size_t expected, used, total, count;
     bool incoming, limited;
@@ -149,6 +158,34 @@ static void art_remote_frame_ready(art_observer *o)
     pn_data_free(data);
 }
 
+/* Сохраняется только performative первого Transfer; фрагменты тела не попадают в метаданные. */
+static bool art_remote_transfer_ready(art_observer *o)
+{
+    size_t start=(size_t)o->frame[4]*4;uint64_t code;pn_data_t *data;pn_bytes_t tag;
+    unsigned channel=((unsigned)o->frame[6]<<8)|o->frame[7],handle;art_remote_record *owner;art_remote_transfer *it;
+    art_meta_cursor scan;
+    if(!o->incoming)return true;
+    if(start>o->used)return false;
+    scan.p=o->frame+start;scan.n=o->used-start;scan.pos=scan.nodes=0;
+    if(!art_meta_scan(&scan,0,-1))return false;
+    data=art_remote_decode((const char *)o->frame+start,scan.pos,&code);
+    if(!data)return true;
+    if(code!=0x14 || !pn_data_next(data) || pn_data_type(data)!=PN_UINT)goto done;
+    handle=pn_data_get_uint(data);
+    if(!pn_data_next(data) || !pn_data_next(data) || pn_data_type(data)!=PN_BINARY)goto done;
+    tag=pn_data_get_binary(data);if(tag.size>256)goto done;
+    for(owner=o->records;owner;owner=owner->next)if(owner->name && owner->remote_channel==channel && owner->remote_handle==handle)break;
+    if(!owner)goto done;
+    for(it=o->transfers;it;it=it->next)if(it->owner==owner && it->tag_size==tag.size && (!tag.size || memcmp(it->tag,tag.start,tag.size)==0))goto done;
+    if(o->transfer_count>=ART_META_RECORDS || !(it=calloc(1,sizeof(*it)))){o->limited=true;goto done;}
+    it->owner=owner;it->tag_size=tag.size;if(tag.size)memcpy(it->tag,tag.start,tag.size);
+    art_remote_store(o,&it->frame,(const char *)o->frame+start,scan.pos);
+    if(!it->frame.bytes){free(it);goto done;}
+    it->next=o->transfers;o->transfers=it;o->transfer_count++;
+done:
+    pn_data_free(data);return true;
+}
+
 static bool art_remote_hex_number(const char **cursor, size_t *number, char delimiter)
 {
     const char *p = *cursor; int digit; *number = 0;
@@ -172,7 +209,7 @@ static void art_remote_log(intptr_t context, pn_log_subsystem_t subsystem, pn_lo
     }
     p = message + 2;
     if (!art_remote_hex_number(&p, &offset, '/') || !art_remote_hex_number(&p, &size, ':') || *p++ != ' ') { o->limited = true; return; }
-    if (size < 8 || size > ART_META_FRAME) {
+    if (size < 8) {
         if (offset == 0) {
             o->expected = 0; o->used = 0;
             if (size > ART_META_FRAME && strlen(p) >= 33 && !(p[24] == '0' && p[25] == '0' && p[27] == '5' && p[28] == '3' && p[30] == '1' && p[31] == '4')) o->limited = true;
@@ -182,6 +219,7 @@ static void art_remote_log(intptr_t context, pn_log_subsystem_t subsystem, pn_lo
     if (offset == 0) { o->expected = size; o->used = 0; o->incoming = message[0] == '<'; }
     if (o->expected != size || o->used != offset || offset > size) return;
     count = size - offset; if (count > 16) count = 16;
+    if(count>ART_META_FRAME-o->used){o->limited=true;o->used=o->expected=0;return;}
     if (strlen(p) < count * 3) { o->limited = true; return; }
     for (i = 0; i < count; i++) {
         int high = art_hex((unsigned char) p[0]), low = art_hex((unsigned char) p[1]);
@@ -200,7 +238,8 @@ static void art_remote_log(intptr_t context, pn_log_subsystem_t subsystem, pn_lo
                 transfer = descriptor == 0x14;
             }
         }
-        if (transfer) { memset(o->frame, 0, o->used); o->expected = o->used = 0; return; }
+        if (transfer && art_remote_transfer_ready(o)) { memset(o->frame, 0, o->used); o->expected = o->used = 0; return; }
+        if (!transfer && size>ART_META_FRAME && o->used>=start+10) {o->limited=true;memset(o->frame,0,o->used);o->expected=o->used=0;return;}
     }
     if (o->used == size) art_remote_frame_ready(o);
 }
@@ -244,6 +283,7 @@ void art_remote_forget(art_object *c, art_object *endpoint)
     if (!o || !endpoint->as.endpoint->remote) { endpoint->as.endpoint->remote = NULL; return; }
     for (cursor = &o->records; *cursor; cursor = &(*cursor)->next) if (*cursor == endpoint->as.endpoint->remote) {
         art_remote_record *r = *cursor; *cursor = r->next;
+        {art_remote_transfer **at=&o->transfers;while(*at){art_remote_transfer *item=*at;if(item->owner==r){*at=item->next;art_remote_frame_free(o,&item->frame);free(item);o->transfer_count--;}else at=&item->next;}}
         art_remote_frame_free(o, &r->opened); art_remote_frame_free(o, &r->flow); art_remote_frame_free(o, &r->closed);
         free(r->name); free(r); o->count--; break;
     }
@@ -252,6 +292,7 @@ void art_remote_forget(art_object *c, art_object *endpoint)
 void art_remote_destroy(art_observer *o)
 {
     if (!o) return;
+    while(o->transfers){art_remote_transfer *item=o->transfers;o->transfers=item->next;free(item->frame.bytes);free(item);}
     while (o->records) {
         art_remote_record *r = o->records; o->records = r->next;
         free(r->opened.bytes); free(r->flow.bytes); free(r->closed.bytes); free(r->name); free(r);
@@ -275,7 +316,7 @@ static const char *art_remote_type(pn_type_t type)
 }
 
 /* Карты представлены парами: PHP не приводит AMQP-ключи разных типов к int/string. */
-static bool art_remote_value(pn_data_t *data, zval *output, unsigned depth, size_t *nodes)
+bool art_typed_from_data(pn_data_t *data, zval *output, unsigned depth, size_t *nodes)
 {
     pn_type_t type = pn_data_type(data);
     pn_atom_t atom;
@@ -295,17 +336,17 @@ static bool art_remote_value(pn_data_t *data, zval *output, unsigned depth, size
         if (!pn_data_enter(data)) { zval_ptr_dtor(&value); return false; }
         if (described && pn_data_next(data)) {
             zval descriptor;
-            if (!art_remote_value(data, &descriptor, depth + 1, nodes)) { zval_ptr_dtor(&descriptor); zval_ptr_dtor(&value); return false; }
+            if (!art_typed_from_data(data, &descriptor, depth + 1, nodes)) { zval_ptr_dtor(&descriptor); zval_ptr_dtor(&value); return false; }
             add_assoc_zval(output, "descriptor", &descriptor);
         }
         while (pn_data_next(data)) {
             zval child;
-            if (!art_remote_value(data, &child, depth + 1, nodes)) { zval_ptr_dtor(&child); zval_ptr_dtor(&value); return false; }
+            if (!art_typed_from_data(data, &child, depth + 1, nodes)) { zval_ptr_dtor(&child); zval_ptr_dtor(&value); return false; }
             if (type == PN_MAP) {
                 zval pair, item;
                 array_init(&pair); add_next_index_zval(&pair, &child);
                 if (!pn_data_next(data)) { zval_ptr_dtor(&pair); zval_ptr_dtor(&value); return false; }
-                if (!art_remote_value(data, &item, depth + 1, nodes)) { zval_ptr_dtor(&item); zval_ptr_dtor(&pair); zval_ptr_dtor(&value); return false; }
+                if (!art_typed_from_data(data, &item, depth + 1, nodes)) { zval_ptr_dtor(&item); zval_ptr_dtor(&pair); zval_ptr_dtor(&value); return false; }
                 add_next_index_zval(&pair, &item); add_next_index_zval(&value, &pair);
             } else add_next_index_zval(&value, &child);
         }
@@ -352,6 +393,7 @@ static const char *const art_open_fields[] = {"container-id", "hostname", "max-f
 static const char *const art_begin_fields[] = {"remote-channel", "next-outgoing-id", "incoming-window", "outgoing-window", "handle-max", "offered-capabilities", "desired-capabilities", "properties"};
 static const char *const art_attach_fields[] = {"name", "handle", "role", "snd-settle-mode", "rcv-settle-mode", "source", "target", "unsettled", "incomplete-unsettled", "initial-delivery-count", "max-message-size", "offered-capabilities", "desired-capabilities", "properties"};
 static const char *const art_flow_fields[] = {"next-incoming-id", "incoming-window", "next-outgoing-id", "outgoing-window", "handle", "delivery-count", "link-credit", "available", "drain", "echo", "properties"};
+static const char *const art_transfer_fields[]={"handle","delivery-id","delivery-tag","message-format","settled","more","rcv-settle-mode","state","resume","aborted","batchable"};
 static const char *const art_detach_fields[] = {"handle", "closed", "error"};
 static const char *const art_close_fields[] = {"error"};
 
@@ -369,6 +411,8 @@ static void art_remote_default(uint64_t code, unsigned index, zval *field)
     if (code == 0x10 && index == 2) { type = "uint"; value = "4294967295"; }
     if (code == 0x10 && index == 3) { type = "ushort"; value = "65535"; }
     if (code == 0x11 && index == 4) { type = "uint"; value = "4294967295"; }
+    if (code == 0x14 && index == 3) { type="uint";value="0"; }
+    if (code == 0x14 && (index == 4 || index == 5 || index == 8 || index == 9 || index == 10)) type="bool";
     if (code == 0x12 && index == 3) { type = "ubyte"; value = "2"; }
     if (code == 0x12 && index == 4) { type = "ubyte"; value = "0"; }
     if ((code == 0x12 && index == 8) || (code == 0x13 && (index == 8 || index == 9)) || (code == 0x16 && index == 1)) type = "bool";
@@ -388,6 +432,7 @@ static void art_remote_frame_snapshot(art_remote_frame *frame, uint64_t expected
     else if (expected == 0x11) { names = art_begin_fields; count = sizeof(art_begin_fields) / sizeof(*names); }
     else if (expected == 0x12) { names = art_attach_fields; count = sizeof(art_attach_fields) / sizeof(*names); }
     else if (expected == 0x13) { names = art_flow_fields; count = sizeof(art_flow_fields) / sizeof(*names); }
+    else if (expected == 0x14) { names=art_transfer_fields;count=sizeof(art_transfer_fields)/sizeof(*names); }
     else if (expected == 0x16) { names = art_detach_fields; count = sizeof(art_detach_fields) / sizeof(*names); }
     else { names = art_close_fields; count = 1; }
     array_init(output); array_init(&fields);
@@ -411,7 +456,7 @@ static void art_remote_frame_snapshot(art_remote_frame *frame, uint64_t expected
             if (present) {
                 size_t nodes = 0;
                 status = pn_data_type(data) == PN_NULL ? "null" : "present";
-                if (!art_remote_value(data, &value, 0, &nodes)) { zval_ptr_dtor(&value); ZVAL_NULL(&value); status = "unavailable"; }
+                if (!art_typed_from_data(data, &value, 0, &nodes)) { zval_ptr_dtor(&value); ZVAL_NULL(&value); status = "unavailable"; }
             } else status = "absent";
             if (!present || (present && pn_data_type(data) == PN_NULL)) {
                 zval effective; art_remote_default(code, (unsigned) i, &effective);
@@ -433,13 +478,28 @@ static void art_remote_frame_snapshot(art_remote_frame *frame, uint64_t expected
         zval extra; array_init(&extra);
         while (data && pn_data_next(data)) {
             zval value; size_t nodes = 0;
-            if (!art_remote_value(data, &value, 0, &nodes)) { zval_ptr_dtor(&value); break; }
+            if (!art_typed_from_data(data, &value, 0, &nodes)) { zval_ptr_dtor(&value); break; }
             add_next_index_zval(&extra, &value);
         }
         add_assoc_zval(output, "extra", &extra);
     }
     add_assoc_zval(output, "fields", &fields);
     if (data) pn_data_free(data);
+}
+
+/* Снимок переносится в Delivery один раз, после чего запись освобождает общий бюджет наблюдателя. */
+void art_remote_delivery(art_object *receiver,pn_delivery_t *delivery,zval *output)
+{
+    art_object *c=art_connection_of(receiver);art_observer *o=c && c->as.connection?c->as.connection->observer:NULL;
+    pn_delivery_tag_t tag=pn_delivery_tag(delivery);art_remote_transfer **at;
+    if(o && receiver->as.endpoint && receiver->as.endpoint->remote)for(at=&o->transfers;*at;at=&(*at)->next){
+        art_remote_transfer *item=*at;
+        if(item->owner==receiver->as.endpoint->remote && item->tag_size==tag.size && (!tag.size || memcmp(item->tag,tag.start,tag.size)==0)){
+            art_remote_frame_snapshot(&item->frame,0x14,false,output);*at=item->next;
+            art_remote_frame_free(o,&item->frame);free(item);o->transfer_count--;return;
+        }
+    }
+    art_remote_frame_snapshot(NULL,0x14,o && o->limited,output);
 }
 
 static void art_remote_available_string(zval *fields, const char *name, const char *type, const char *value)
@@ -473,7 +533,7 @@ static void art_remote_available_data(zval *fields, const char *name, pn_data_t 
     point = pn_data_point(data);
     pn_data_rewind(data);
     if (pn_data_next(data)) {
-        if (art_remote_value(data, &node, 0, &nodes)) art_remote_field(fields, name, "available", "proton", &node);
+        if (art_typed_from_data(data, &node, 0, &nodes)) art_remote_field(fields, name, "available", "proton", &node);
         else zval_ptr_dtor(&node);
     }
     (void) pn_data_restore(data, point);

@@ -48,7 +48,7 @@ $properties = mapValue([textValue('maximum', true), "\x80" . str_repeat("\xff", 
 if ($mode === 'absent') $open = [textValue('wire-peer')];
 else $open = [textValue('wire-peer'), "\x40", uintValue(65536), "\x60\0\x17", uintValue(0), "\x40", "\x40", $symbols, "\x40", $properties];
 frame($socket, 0, described(0x10, $open));
-$handles = []; $scheduled = null; $deadline = microtime(true) + 25;
+$handles = []; $scheduled = null; $transferred = false; $deadline = microtime(true) + 25;
 while (microtime(true) < $deadline) {
     $read = [$socket]; $write = $except = [];
     if (stream_select($read, $write, $except, 0, 100000) === false) break;
@@ -72,6 +72,12 @@ while (microtime(true) < $deadline) {
         frame($socket, $channel + 7, described(0x12, [textValue($name), uintValue($remote), $role ? "\x42" : "\x41", "\x50\0", "\x50\0", $source, $target, "\x40", "\x42", uintValue(0), "\x80" . str_repeat("\xff", 8), $symbols, "\x40", $properties]));
         frame($socket, $channel + 7, described(0x13, [uintValue(1), uintValue(50), uintValue(1), uintValue(70), uintValue($remote), uintValue(0), uintValue(0)]));
         $scheduled = [microtime(true) + 0.5, $channel + 7, $remote];
+    } elseif ($code === 0x13 && $mode === 'message-format' && !$transferred) {
+        $remote = reset($handles[$channel]);
+        frame($socket,$channel+7,described(0x14,[uintValue($remote),uintValue(0),"\xa0\x03\0\xffT",uintValue(1),"\x42"])."\x00\x53\x75\xa0\x01x");
+        $transferred=true;
+    } elseif ($code === 0x15 && $mode === 'message-format') {
+        echo strpos($body,"\x00\x53\x25")!==false ? "REJECTED\n":"UNEXPECTED\n";flush();
     } elseif ($code === 0x16) {
         $handle = atom($body, $p);
         $error = described(0x1d, [textValue('amqp:not-allowed', true), textValue('wire-close'), $properties]);

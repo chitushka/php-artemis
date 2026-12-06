@@ -25,10 +25,12 @@ foreach ([['ulong', '18446744073709551616'], ['ulong', '-1'], ['uuid', 'invalid'
     try { new Artemis\AmqpValue(...$v); throw new RuntimeException('Значение принято'); } catch (Artemis\Exception $e) {}
 }
 $subject = (new Artemis\Message())->setSubject('aXYb')->toEncoded();
-foreach (["", "\x00\x53", "\xd0\xff\xff\xff\xff", "\xa1\x02\xc0\x80", str_repeat("\x00", 80),
-    "\x00\x53\x75\xa0\x01a\x00\x53\x75\xa0\x01b", str_replace('aXYb', "a\0Yb", $subject)] as $v) {
+foreach (["\x00\x53", "\xd0\xff\xff\xff\xff", "\xa1\x02\xc0\x80", str_repeat("\x00", 80)] as $v) {
     try { Artemis\Message::fromEncoded($v); throw new RuntimeException('Кадр принят'); } catch (Artemis\Exception $e) {}
 }
+check(Artemis\Message::fromEncoded('')->getSections()===[]);
+check(count(Artemis\Message::fromEncoded("\x00\x53\x75\xa0\x01a\x00\x53\x75\xa0\x01b")->getSections())===2);
+check(Artemis\Message::fromEncoded(str_replace('aXYb', "a\0Yb", $subject))->getPropertyFields()['subject']['value']['value']==="a\0Yb");
 $cycle = []; $cycle['self'] =& $cycle;
 try { $m->setBodyValue($cycle); throw new RuntimeException('Цикл принят'); } catch (Artemis\Exception $e) {}
 echo "OK\n";

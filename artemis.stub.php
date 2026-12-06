@@ -166,6 +166,8 @@ final class Transaction
 /** Отправитель удерживает сессию и соединение. */
 final class Sender
 {
+    /** @return Delivery|null Снимок и метаданные последней подготовленной отправки. */
+    public function getLastDelivery(): ?Delivery {}
     /** @return array Последние входящие Attach/Flow/Detach с точными типами и признаками присутствия. */
     public function getRemoteInfo(): array {}
     /** Создаётся исключительно фабрикой Session::createSender(). */
@@ -211,6 +213,8 @@ final class Receiver
 /** Неблокирующая операция; обслуживается poll и не вызывает пользовательские callbacks. */
 final class Operation
 {
+    /** @return Delivery|null Доставка конкретной sendAsync либо null для приёма. */
+    public function getDelivery(): ?Delivery {}
     /** Создаётся методами sendAsync/receiveAsync. */
     private function __construct() {}
     /** @return bool Готовность без сетевого ожидания. */
@@ -221,12 +225,14 @@ final class Operation
     public function cancel(): void {}
 }
 
-/** Неподтверждённая доставка удерживает получателя, соединение и сообщение. */
+/** Входящая доставка для подтверждения либо независимый снимок исходящей отправки. */
 final class Delivery
 {
-    /** Создаётся исключительно методом Receiver::receiveDelivery(). */
+    /** @return array Доступные tag, message-format, disposition и settlement с указанием источника. */
+    public function getInfo(): array {}
+    /** Создаётся методами приёма или отправки. */
     private function __construct() {}
-    /** @return Message Сообщение доступно и после закрытия соединения. */
+    /** @return Message Входящее сообщение либо рабочая копия исходящего снимка; доступно после закрытия. */
     public function getMessage(): Message {}
     /** @return void Подтверждает обработку; повторный accept идемпотентен. */
     public function accept(): void {}
@@ -236,9 +242,31 @@ final class Delivery
     public function release(): void {}
 }
 
-/** Сообщение со строковым/бинарным телом AMQP и скалярными application-properties. */
+/** Все секции и типы AMQP 1.0; совместимые методы простых сообщений сохранены. */
 final class Message
 {
+    /** @return array Сохранённые метаданные доставки либо пустой массив для локального сообщения. */
+    public function getDeliveryInfo(): array {}
+    /** @return array Упорядоченные секции name/value/encoded с точными AMQP-типами. */
+    public function getSections(): array {}
+    /** @param array $values Список секций name/value. @return Message Текущий объект. */
+    public function setSections(array $values): Message {}
+    /** @param string $name Имя секции. @return array Присутствие и все вхождения секции. */
+    public function getSection(string $name): array {}
+    /** @param string $name Имя секции. @param array|null $value Типизированный узел либо удаление секции. @return Message Текущий объект. */
+    public function setSection(string $name, ?array $value): Message {}
+    /** @return array Пять полей header: присутствие, точный тип и default. */
+    public function getHeaderFields(): array {}
+    /** @param array $values Типизированные поля header. @return Message Текущий объект. */
+    public function setHeaderFields(array $values): Message {}
+    /** @return array Тринадцать полей properties с точными типами и присутствием. */
+    public function getPropertyFields(): array {}
+    /** @param array $values Типизированные поля properties. @return Message Текущий объект. */
+    public function setPropertyFields(array $values): Message {}
+    /** @return string|null Неизменные исходные байты, фактически полученные по сети. */
+    public function getReceivedEncoded(): ?string {}
+    /** @return string|null Байты последней подготовки этого объекта к отправке. */
+    public function getPreparedEncoded(): ?string {}
     /** @param string $body Бинарное тело; нулевые байты допустимы. */
     public function __construct(string $body = '') {}
     /** @param string $body Новое бинарное тело. @return Message Текущий объект. */

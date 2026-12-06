@@ -26,7 +26,8 @@ PHP_METHOD(Artemis_Message, __construct)
         Z_PARAM_STR(body)
     ZEND_PARSE_PARAMETERS_END();
     (void) return_value;
-    if (body) (void) art_body(ART_OBJ(ZEND_THIS)->as.message, body);
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
+    if (body && art_body(ART_OBJ(ZEND_THIS)->as.message, body) && !art_message_patch(ART_OBJ(ZEND_THIS), 0x75, -1)) art_throw("Не удалось обновить тело");
 }
 
 /** Заменяет бинарное тело body; возвращает текущее сообщение. */
@@ -36,15 +37,18 @@ PHP_METHOD(Artemis_Message, setBody)
     ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_STR(body)
     ZEND_PARSE_PARAMETERS_END();
-    if (art_body(ART_OBJ(ZEND_THIS)->as.message, body)) RETURN_ZVAL(ZEND_THIS, 1, 0);
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
+    if (art_body(ART_OBJ(ZEND_THIS)->as.message, body) && art_message_patch(ART_OBJ(ZEND_THIS), 0x75, -1)) RETURN_ZVAL(ZEND_THIS, 1, 0);
 }
 
 /** Возвращает тело AMQP DATA либо строковое AMQP VALUE без изменения байтов. */
 PHP_METHOD(Artemis_Message, getBody)
 {
-    pn_data_t *data = pn_message_body(ART_OBJ(ZEND_THIS)->as.message);
+    pn_data_t *data;
     pn_bytes_t bytes;
     ZEND_PARSE_PARAMETERS_NONE();
+    if (!art_message_single_body(ART_OBJ(ZEND_THIS)) || !art_message_native(ART_OBJ(ZEND_THIS))) return;
+    data = pn_message_body(ART_OBJ(ZEND_THIS)->as.message);
     pn_data_rewind(data);
     if (!pn_data_next(data)) RETURN_EMPTY_STRING();
     if (pn_data_type(data) == PN_BINARY) bytes = pn_data_get_binary(data);
@@ -93,6 +97,8 @@ PHP_METHOD(Artemis_Message, setProperties)
     ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_ARRAY(values)
     ZEND_PARSE_PARAMETERS_END();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
+    if (!art_message_legacy_size(values)) return;
     temporary = pn_data(0);
     if (zend_hash_num_elements(Z_ARRVAL_P(values)) > 1024) { art_throw("Слишком много application-properties"); if (temporary) pn_data_free(temporary); return; }
     if (!temporary) {
@@ -117,6 +123,7 @@ PHP_METHOD(Artemis_Message, setProperties)
         art_throw("Свойства должны иметь непустые строковые ключи и значения string/int/float/bool/null");
         return;
     }
+    if (!art_message_patch(ART_OBJ(ZEND_THIS), 0x74, -1)) { art_throw("Не удалось обновить application-properties"); return; }
     RETURN_ZVAL(ZEND_THIS, 1, 0);
 }
 
@@ -200,8 +207,10 @@ bool art_automatic_message(pn_message_t *message)
 /** Возвращает application-properties в виде массива, сохраняя типы скаляров. */
 PHP_METHOD(Artemis_Message, getProperties)
 {
-    pn_data_t *data = pn_message_properties(ART_OBJ(ZEND_THIS)->as.message);
+    pn_data_t *data;
     ZEND_PARSE_PARAMETERS_NONE();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
+    data = pn_message_properties(ART_OBJ(ZEND_THIS)->as.message);
     array_init(return_value);
     pn_data_rewind(data);
     if (!pn_data_next(data)) return;
@@ -239,6 +248,7 @@ PHP_METHOD(Artemis_Message, setHeaders)
     ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_ARRAY(values)
     ZEND_PARSE_PARAMETERS_END();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
     ZEND_HASH_FOREACH_STR_KEY_VAL(Z_ARRVAL_P(values), key, value) {
         ZVAL_DEREF(value);
         if (key && zend_string_equals_literal(key, "durable") &&
@@ -255,6 +265,7 @@ PHP_METHOD(Artemis_Message, setHeaders)
         if (zend_string_equals_literal(key, "durable")) (void) pn_message_set_durable(message, Z_TYPE_P(value) == IS_TRUE);
         else if (zend_string_equals_literal(key, "priority")) (void) pn_message_set_priority(message, (uint8_t) Z_LVAL_P(value));
         else (void) pn_message_set_ttl(message, (pn_millis_t) Z_LVAL_P(value));
+        if (!art_message_patch(ART_OBJ(ZEND_THIS), 0x70, zend_string_equals_literal(key, "durable") ? 0 : zend_string_equals_literal(key, "priority") ? 1 : 2)) { art_throw("Не удалось обновить header"); return; }
     } ZEND_HASH_FOREACH_END();
     RETURN_ZVAL(ZEND_THIS, 1, 0);
 }
@@ -264,6 +275,7 @@ PHP_METHOD(Artemis_Message, getHeaders)
 {
     pn_message_t *message = ART_OBJ(ZEND_THIS)->as.message;
     ZEND_PARSE_PARAMETERS_NONE();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
 #if SIZEOF_ZEND_LONG == 4
     if ((uint64_t) pn_message_get_ttl(message) > (uint64_t) ZEND_LONG_MAX) {
         art_throw("TTL находится вне диапазона PHP int");
@@ -285,6 +297,7 @@ void art_set_field(INTERNAL_FUNCTION_PARAMETERS, int field)
     ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_STR(value)
     ZEND_PARSE_PARAMETERS_END();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
     if (!art_string(value, true)) return;
     if (!art_utf8_validate(ZSTR_VAL(value), ZSTR_LEN(value))) { art_throw("Значение должно быть корректной строкой UTF-8"); return; }
     memset(&atom, 0, sizeof(atom));
@@ -300,6 +313,7 @@ void art_set_field(INTERNAL_FUNCTION_PARAMETERS, int field)
         art_throw("Не удалось задать стандартное свойство сообщения");
         return;
     }
+    if (!art_message_patch(ART_OBJ(ZEND_THIS), 0x73, field == 0 ? 3 : field == 1 ? 6 : field == 2 ? 0 : field == 3 ? 5 : field == 4 ? 2 : 4)) { art_throw("Не удалось обновить properties"); return; }
     RETURN_ZVAL(ZEND_THIS, 1, 0);
 }
 
@@ -309,6 +323,8 @@ void art_get_field(INTERNAL_FUNCTION_PARAMETERS, int field)
     pn_atom_t atom;
     const char *text;
     ZEND_PARSE_PARAMETERS_NONE();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
+    if ((field < 2 || field > 3) && !art_message_cstring(ART_OBJ(ZEND_THIS), field == 0 ? 3 : field == 1 ? 6 : field == 4 ? 2 : 4)) return;
     if (field < 2 || field > 3) {
         text = field == 0 ? pn_message_get_subject(message) : field == 1 ? pn_message_get_content_type(message) :
             field == 4 ? pn_message_get_address(message) : pn_message_get_reply_to(message);
@@ -449,15 +465,18 @@ void art_set_identifier(INTERNAL_FUNCTION_PARAMETERS, bool correlation)
     ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_OBJECT_OF_CLASS(value, art_value_ce)
     ZEND_PARSE_PARAMETERS_END();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
     if (!art_atom_from_value(value, &atom)) return;
     code = correlation ? pn_message_set_correlation_id(ART_OBJ(ZEND_THIS)->as.message, atom) : pn_message_set_id(ART_OBJ(ZEND_THIS)->as.message, atom);
     if (code != 0) { art_throw("Ошибка установки идентификатора"); return; }
+    if (!art_message_patch(ART_OBJ(ZEND_THIS), 0x73, correlation ? 5 : 0)) { art_throw("Не удалось обновить идентификатор"); return; }
     RETURN_ZVAL(ZEND_THIS, 1, 0);
 }
 void art_get_identifier(INTERNAL_FUNCTION_PARAMETERS, bool correlation)
 {
     pn_atom_t atom;
     ZEND_PARSE_PARAMETERS_NONE();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
     atom = correlation ? pn_message_get_correlation_id(ART_OBJ(ZEND_THIS)->as.message) : pn_message_get_id(ART_OBJ(ZEND_THIS)->as.message);
     if (atom.type == PN_NULL) RETURN_NULL();
     (void) art_atom_to_value(atom, return_value);
@@ -489,6 +508,8 @@ PHP_METHOD(Artemis_Message, setBodyValue)
     ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_ZVAL(value)
     ZEND_PARSE_PARAMETERS_END();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
+    if (!art_message_legacy_size(value)) return;
     temporary = pn_data(0);
     if (!temporary) { art_throw("Не удалось выделить дерево сообщения"); return; }
     code = art_put_node(temporary, value, 0, &budget, false);
@@ -496,14 +517,17 @@ PHP_METHOD(Artemis_Message, setBodyValue)
     pn_data_free(temporary);
     if (code != 0) { if (!EG(exception)) art_throw("Неподдерживаемое тело или превышены глубина/число значений"); return; }
     (void) pn_message_set_inferred(ART_OBJ(ZEND_THIS)->as.message, false);
+    if (!art_message_patch(ART_OBJ(ZEND_THIS), 0x75, -1)) { art_throw("Не удалось обновить тело"); return; }
     RETURN_ZVAL(ZEND_THIS, 1, 0);
 }
 /** Возвращает скалярное или структурированное тело без преобразования больших чисел во float. */
 PHP_METHOD(Artemis_Message, getBodyValue)
 {
-    pn_data_t *body = pn_message_body(ART_OBJ(ZEND_THIS)->as.message);
+    pn_data_t *body;
     size_t budget = 4096;
     ZEND_PARSE_PARAMETERS_NONE();
+    if (!art_message_single_body(ART_OBJ(ZEND_THIS)) || !art_message_native(ART_OBJ(ZEND_THIS))) return;
+    body = pn_message_body(ART_OBJ(ZEND_THIS)->as.message);
     pn_data_rewind(body);
     if (!pn_data_next(body)) RETURN_NULL();
     if (!art_get_node(body, return_value, 0, &budget) || pn_data_next(body)) {
@@ -536,11 +560,9 @@ bool art_encode(pn_message_t *message, size_t limit, char **buffer, size_t *capa
 /** Возвращает полное кодированное AMQP-сообщение. */
 PHP_METHOD(Artemis_Message, toEncoded)
 {
-    char *buffer = NULL;
-    size_t capacity = 0, length = 0;
+    zend_string *bytes;
     ZEND_PARSE_PARAMETERS_NONE();
-    if (art_encode(ART_OBJ(ZEND_THIS)->as.message, ART_MAX_MESSAGE, &buffer, &capacity, &length)) RETVAL_STRINGL(buffer, length);
-    if (buffer) efree(buffer);
+    bytes=art_message_current(ART_OBJ(ZEND_THIS));if(bytes)RETURN_STR_COPY(bytes);
 }
 /** Декодирует сообщение после проверки границ, глубины и числа значений. */
 PHP_METHOD(Artemis_Message, fromEncoded)
@@ -549,17 +571,16 @@ PHP_METHOD(Artemis_Message, fromEncoded)
     ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_STR(encoded)
     ZEND_PARSE_PARAMETERS_END();
-    if (ZSTR_LEN(encoded) > ART_MAX_MESSAGE || !art_wire_validate(ZSTR_VAL(encoded), ZSTR_LEN(encoded), 4096, 16)) {
-        art_throw("Некорректное или слишком сложное AMQP-сообщение"); return;
-    }
     object_init_ex(return_value, art_message_ce);
-    if (pn_message_decode(ART_OBJ(return_value)->as.message, ZSTR_VAL(encoded), ZSTR_LEN(encoded)) != 0) art_throw("Ошибка декодирования AMQP");
+    if (!art_message_import(ART_OBJ(return_value), ZSTR_VAL(encoded), ZSTR_LEN(encoded), false)) art_throw("Некорректное или слишком сложное AMQP-сообщение");
 }
 /** Возвращает число предыдущих попыток доставки, переданное брокером. */
 PHP_METHOD(Artemis_Message, getDeliveryCount)
 {
-    uint32_t count = pn_message_get_delivery_count(ART_OBJ(ZEND_THIS)->as.message);
+    uint32_t count;
     ZEND_PARSE_PARAMETERS_NONE();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
+    count = pn_message_get_delivery_count(ART_OBJ(ZEND_THIS)->as.message);
 #if SIZEOF_ZEND_LONG == 4
     if (count > (uint32_t) ZEND_LONG_MAX) { art_throw("delivery-count вне диапазона PHP int"); return; }
 #endif
@@ -569,6 +590,7 @@ PHP_METHOD(Artemis_Message, getDeliveryCount)
 PHP_METHOD(Artemis_Message, isRedelivered)
 {
     ZEND_PARSE_PARAMETERS_NONE();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
     RETURN_BOOL(pn_message_get_delivery_count(ART_OBJ(ZEND_THIS)->as.message) > 0);
 }
 
@@ -583,6 +605,8 @@ PHP_METHOD(Artemis_Message, setAnnotations)
     ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_ARRAY(values)
     ZEND_PARSE_PARAMETERS_END();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
+    if (!art_message_legacy_size(values)) return;
     data = pn_data(0);
     if (!data) { art_throw("Не удалось выделить annotations"); return; }
     code = pn_data_put_map(data);
@@ -601,14 +625,17 @@ PHP_METHOD(Artemis_Message, setAnnotations)
     if (code == 0) code = pn_data_copy(pn_message_annotations(ART_OBJ(ZEND_THIS)->as.message), data);
     pn_data_free(data);
     if (code != 0) { if (!EG(exception)) art_throw("Некорректные или слишком сложные annotations"); return; }
+    if (!art_message_patch(ART_OBJ(ZEND_THIS), 0x72, -1)) { art_throw("Не удалось обновить annotations"); return; }
     RETURN_ZVAL(ZEND_THIS, 1, 0);
 }
 /** Возвращает message-annotations с символическими ключами. */
 PHP_METHOD(Artemis_Message, getAnnotations)
 {
-    pn_data_t *data = pn_message_annotations(ART_OBJ(ZEND_THIS)->as.message);
+    pn_data_t *data;
     size_t budget = 4096;
     ZEND_PARSE_PARAMETERS_NONE();
+    if (!art_message_native(ART_OBJ(ZEND_THIS))) return;
+    data=pn_message_annotations(ART_OBJ(ZEND_THIS)->as.message);
     pn_data_rewind(data);
     if (!pn_data_next(data)) { array_init(return_value); return; }
     if (!art_get_node(data, return_value, 0, &budget) && !EG(exception)) art_throw("Неподдерживаемые annotations");

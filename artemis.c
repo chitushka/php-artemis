@@ -46,6 +46,7 @@ static const zend_function_entry art_sender_methods[] = {
     PHP_ME(Artemis_Sender, send, ai_send, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Sender, sendBatch, ai_batch, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Sender, sendAsync, ai_send_async, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Sender, getLastDelivery, ai_last_delivery, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Sender, recreate, ai_recreate_sender, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Endpoint, getRemoteInfo, ai_get_array, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Endpoint, close, ai_void, ZEND_ACC_PUBLIC)
@@ -82,6 +83,7 @@ static const zend_function_entry art_operation_methods[] = {
     PHP_ME(Artemis_Endpoint, __construct, ai_private, ZEND_ACC_PRIVATE)
     PHP_ME(Artemis_Operation, isComplete, ai_bool, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Operation, getResult, ai_get_node, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Operation, getDelivery, ai_last_delivery, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Operation, cancel, ai_void, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
@@ -107,6 +109,7 @@ static const zend_function_entry art_value_methods[] = {
 static const zend_function_entry art_delivery_methods[] = {
     PHP_ME(Artemis_Endpoint, __construct, ai_private, ZEND_ACC_PRIVATE)
     PHP_ME(Artemis_Delivery, getMessage, ai_delivery_message, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Delivery, getInfo, ai_get_array, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Delivery, accept, ai_void, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Delivery, reject, ai_void, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Delivery, release, ai_void, ZEND_ACC_PUBLIC)
@@ -145,6 +148,17 @@ static const zend_function_entry art_message_methods[] = {
     PHP_ME(Artemis_Message, isRedelivered, ai_bool, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Message, setAnnotations, ai_set_array, ZEND_ACC_PUBLIC)
     PHP_ME(Artemis_Message, getAnnotations, ai_get_array, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, getSections, ai_get_array, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, setSections, ai_set_array, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, getSection, ai_section_get, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, setSection, ai_section_set, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, getHeaderFields, ai_get_array, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, setHeaderFields, ai_set_array, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, getPropertyFields, ai_get_array, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, setPropertyFields, ai_set_array, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, getReceivedEncoded, ai_nullable_string, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, getPreparedEncoded, ai_nullable_string, ZEND_ACC_PUBLIC)
+    PHP_ME(Artemis_Message, getDeliveryInfo, ai_get_array, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
 

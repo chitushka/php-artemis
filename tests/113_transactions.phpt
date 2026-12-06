@@ -11,6 +11,8 @@ try { $tx = $s->beginTransaction(); }
 catch (Artemis\Exception $e) { throw new RuntimeException('declare: outcome=' . $e->outcome . ' condition=' . $e->conditionName, 0, $e); }
 check($tx->isActive());
 $tx->send($w, new Artemis\Message('committed'));
+check($w->getLastDelivery()->getMessage()->getBody()==='committed');
+check($w->getLastDelivery()->getInfo()['outcome']['value']==='36');
 check($r->receive(50) === null);
 $tx->commit(); check(!$tx->isActive());
 check($r->receive()->getBody() === 'committed');

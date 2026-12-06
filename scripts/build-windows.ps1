@@ -52,6 +52,14 @@ if (!$SkipBuild) {
         if ($DebugBuild) { $arguments += '--enable-debug' }
         if (!$Zts) { $arguments += '--disable-zts' }
         Invoke-Logged 'cscript.exe' $arguments 'configure.log'
+        # PHP SDK пишет локализованное имя ОС в системной кодировке; /utf-8 требует единой кодировки заголовка.
+        $generatedHeader = Join-Path $PhpSource 'main/config.w32.h'
+        $generatedBytes = [IO.File]::ReadAllBytes($generatedHeader)
+        $strictUtf8 = New-Object Text.UTF8Encoding($false,$true)
+        try { [void]$strictUtf8.GetString($generatedBytes) }
+        catch [Text.DecoderFallbackException] {
+            [IO.File]::WriteAllText($generatedHeader,[Text.Encoding]::Default.GetString($generatedBytes),$utf8)
+        }
         $objectDirectory = [IO.Path]::GetFullPath((Join-Path $outputDirectory 'ext/artemis'))
         if (!$objectDirectory.StartsWith($outputDirectory.TrimEnd('\') + '\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe object directory' }
         if (Test-Path -LiteralPath $objectDirectory) {

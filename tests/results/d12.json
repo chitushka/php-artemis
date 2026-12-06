@@ -1,0 +1,438 @@
+{
+  "date": "2026-12-06",
+  "step": "Д12",
+  "status": "complete",
+  "source_sha256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+  "runs": [
+    {
+      "name": "linux-7.4-release",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "d95833b111c85dcd0dc36e8def37159b1a6511b26eae0bfc51c350a7932e1acf"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-final74/phpt.log",
+        "sha256": "11f1f4aeea029baee62176201e16471d71c90604f59c45bf89ec9b7488a04131"
+      },
+      "build": {
+        "path": ".codex/results/d12-final74/build.log",
+        "sha256": "0cc3ff1d9615ae661aaba737df5803da06f64637f2fb21f6637eaeea245b2309"
+      }
+    },
+    {
+      "name": "linux-8.0-release",
+      "metadata": {
+        "PHP_VERSION": "8.0.30",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "9589d9521bf9aa866131a45864cfa45aae7a210f705e432aaad8e467d6dbe329"
+      },
+      "phpt": {
+        "passed": 59,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-final80/phpt.log",
+        "sha256": "9bcf0df518dffcd710f8909f6417b900a25d74849a3502c8617352c39fb5f321"
+      },
+      "build": {
+        "path": ".codex/results/d12-final80/build.log",
+        "sha256": "9c39733e63f89a8a63e1009c9740d33c7cb72536318027caa597cd84a7ef8b7a"
+      }
+    },
+    {
+      "name": "linux-8.1-release",
+      "metadata": {
+        "PHP_VERSION": "8.1.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "6f414c34396ef8da92640b213cc1fcacdd5c7b2361b2767ec813b8cc530285d1"
+      },
+      "phpt": {
+        "passed": 59,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-final81/phpt.log",
+        "sha256": "151d418b91a272fa9064b778409fd02949cb90aac4381de80d0967b4a127ee3d"
+      },
+      "build": {
+        "path": ".codex/results/d12-final81/build.log",
+        "sha256": "8b56d83dfe425f6c66d91ddbb6669b90a2506734aba94a4ec932717fa712545b"
+      }
+    },
+    {
+      "name": "linux-8.2-release",
+      "metadata": {
+        "PHP_VERSION": "8.2.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "043dbd2d415b69ceb52fe304f883c909c5ca8413ca245dd16749b58a21bd74e8"
+      },
+      "phpt": {
+        "passed": 57,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-final82/phpt.log",
+        "sha256": "5f3466bafcb13389642c5fd09c441bcf5cdef3c4a2fb6cc8cf3ad436283fbdd1"
+      },
+      "build": {
+        "path": ".codex/results/d12-final82/build.log",
+        "sha256": "b8c645f23cf5d6ad18938ef65df59f22e8b35bbcbe418a91ca86675f8f64bd3d"
+      }
+    },
+    {
+      "name": "linux-8.3-release",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "11a587d05737c23946681c3c87fb1632fa5e0632e5703b7fda2b34fdb24e8e64"
+      },
+      "phpt": {
+        "passed": 57,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-final83/phpt.log",
+        "sha256": "cb9b7de95d1be2f88765fb6a8972247f8764cd0f35f47e37b7e9cd2dd23fe31d"
+      },
+      "build": {
+        "path": ".codex/results/d12-final83/build.log",
+        "sha256": "67b801f9706e9645e637a01b0f5adba81d3841a06edb18be9d7e51b00ad0c802"
+      }
+    },
+    {
+      "name": "linux-8.4-release",
+      "metadata": {
+        "PHP_VERSION": "8.4.26",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "59e0304ea448948fb3f9eb01ba7a0cfb053d8ce8f2cbb3eca0047a985ce6390b"
+      },
+      "phpt": {
+        "passed": 57,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-final84/phpt.log",
+        "sha256": "93d19cbbc37d71fd3aebfc919370a6ad55656384a91b58b3be84eb6e4f65f0ca"
+      },
+      "build": {
+        "path": ".codex/results/d12-final84/build.log",
+        "sha256": "94e9aa47b472a6e555e528726fa152321201ef1b334904b7cf98b4f92f127715"
+      }
+    },
+    {
+      "name": "linux-8.5-release",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "a8c9e17fff00ffafeb5b57f6a3d83ee084d4e54ec60c4734c6b0378bb6c7cc71"
+      },
+      "phpt": {
+        "passed": 57,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-final85/phpt.log",
+        "sha256": "212ca3ad9e5078c71ad218305cb16f92cbed5c065073b207e17f40d2d1da4367"
+      },
+      "build": {
+        "path": ".codex/results/d12-final85/build.log",
+        "sha256": "324e63c079c0a9bb9c3a47eaf94f00df6fc5840ad705f8401ddd700745ee6090"
+      }
+    },
+    {
+      "name": "linux-8.5-debug-zend-mm-proton40",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "45c7a231d4561aef7f9c85a0d96c68af2f52a808f3357a9e2faa5ed485a20289"
+      },
+      "phpt": {
+        "passed": 57,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-debug/phpt.log",
+        "sha256": "edd60e03a448e3a6b85eb5bcf76dd0269533ff9e0f271c67c4b3b1b6c611ca10"
+      },
+      "build": {
+        "path": ".codex/results/d12-debug/build.log",
+        "sha256": "fe082b66f14725fbd89b32d5c0ce62395c91fa29eacef172388395646352a64b"
+      }
+    },
+    {
+      "name": "linux-8.5-debug-valgrind-proton40",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "8892d8d093d27af0b64645882f7e10b9addab29480e9915c972242d2a2a2c7f7"
+      },
+      "phpt": {
+        "passed": 57,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-valgrind-final/phpt.log",
+        "sha256": "32cf44927f63ed9e17966c1dd8492c7afcd94d8c93aa56dcae92d011aa70004e"
+      },
+      "build": {
+        "path": ".codex/results/d12-valgrind-final/build.log",
+        "sha256": "12c9915a33082cfea932d558f3e6d5ba857769a5e1401aed32fd5460756ad725"
+      },
+      "attempts": {
+        "initial": {
+          "passed": 56,
+          "skipped": 2,
+          "failed": 1,
+          "warned": 0
+        },
+        "retry": {
+          "path": ".codex/results/d12-valgrind-final/retry207/phpt.log",
+          "sha256": "73fb9b79da52b0c73ae5f27a6ebe4b0c4458940bc20fcfc84a40b898d27b5b69"
+        },
+        "reason": "Successful handshake timeout extended only under Valgrind; same compiled artifact"
+      }
+    },
+    {
+      "name": "linux-8.3-debug-asan-ubsan",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "32232b2e7cb132a80d1b5b73e17542aea3a32467963bee839aac850525bbc322"
+      },
+      "phpt": {
+        "passed": 57,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/d12-asan/phpt.log",
+        "sha256": "93916349e7f151667296e6b24f76abe463a520646fba737b79939a86513c8565"
+      },
+      "build": {
+        "path": ".codex/results/d12-asan/build.log",
+        "sha256": "4f24b3cd8b31cf13faf0cc32e4fb81416db9ffc21360c296533f5f438582c163"
+      },
+      "instrumentation": {
+        "path": ".codex/results/d12-asan/sanitizer-symbols.txt",
+        "sha256": "f17f23309dad29bd2b548e66f1e62ca399803b57dcf6a164dbadbd3aafbe180b"
+      }
+    },
+    {
+      "name": "windows-7.4.33-release-proton40",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "f181fbf4f01215264bdc99e9fe224edf7cc0ca90aa1c5052a49f9e503c855e5c"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/windows/20261206T111955-23296/php-7.4.33-Release/phpt.log",
+        "sha256": "6b1108df9ed61007f1fdd6e91b52df397a44d7898bf24a3eecc52e20f3d67493"
+      },
+      "build": {
+        "path": ".codex/results/windows/20261206T111535-5044/php-7.4.33-Release/build.log",
+        "sha256": "9a41c13ce424d2810e62069435978ed5a2dfb20cff87aec503bd638e8967872f"
+      }
+    },
+    {
+      "name": "windows-8.5.12-release-proton40",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+        "ARTIFACT_SHA256": "c2046b666dc8ee0fe1ff314c714bac1848a02448635101bb87143dd84fd5d8a4"
+      },
+      "phpt": {
+        "passed": 57,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "log": {
+        "path": ".codex/results/windows/20261206T111535-5044/php-8.5.12-Release/phpt.log",
+        "sha256": "9f19f8a1839f580c4e2963b5d6f59fa5fc3a2670674a491131cdc62c49bd15fc"
+      },
+      "build": {
+        "path": ".codex/results/windows/20261206T111535-5044/php-8.5.12-Release/build.log",
+        "sha256": "f6e43e4e50b1847d4b110ed615ebf1494c8cab83e53da5f6c1169075a8f0b78c"
+      }
+    }
+  ],
+  "totals": {
+    "passed": 690,
+    "skipped": 18,
+    "failed": 0,
+    "warned": 0
+  },
+  "integration": {
+    "metadata": {
+      "PHP_VERSION": "8.5.12",
+      "PHP_DEBUG": "0",
+      "PHP_ZTS": "0",
+      "ARTEMIS_VERSION": "0.3.0",
+      "PROTON_VERSION": "0.37.0",
+      "SOURCE_SHA256": "781aa127736ed25ea8e4ad85601b4557d4ebec5c821e3cec83872c217a3314f2",
+      "ARTIFACT_SHA256": "f055f5194bc458eb90d248749667a49dc0473e174266e7b97269a30f4114e056"
+    },
+    "passed": 11,
+    "log": {
+      "path": ".codex/results/d12-brokers-final/sections.log",
+      "sha256": "e8f1da3b6d4172a6b6d2e47d7c11b8811fe1f58f782a666fe1d60cc0a3ea73a9"
+    },
+    "wire_captures": [
+      {
+        "path": ".codex/results/d12-brokers-final/artemis-data.json",
+        "sha256": "0109e64c8cdbcd0adcd20e0985a2ba23e293f48cb11037a7d4e511baa9020ec6"
+      },
+      {
+        "path": ".codex/results/d12-brokers-final/artemis-sequence.json",
+        "sha256": "4687d14b87055224dd065309a4bb4ea543140f243dd70232243fdcf21dd1be57"
+      },
+      {
+        "path": ".codex/results/d12-brokers-final/artemis-value.json",
+        "sha256": "17b08384378244e668057dc1d5c9cda11b19e047a584c7b4a5d57254ba4c28c4"
+      },
+      {
+        "path": ".codex/results/d12-brokers-final/classic-data.json",
+        "sha256": "0fb649c5571ddc60a754089a3b230fa973a60e8dc513add5ecc7b9731093fa28"
+      },
+      {
+        "path": ".codex/results/d12-brokers-final/classic-sequence.json",
+        "sha256": "14614724174dccef213792fd73e323bf43760625cadabaef559eaecc4b280fed"
+      },
+      {
+        "path": ".codex/results/d12-brokers-final/classic-value.json",
+        "sha256": "b4c5b0282d8d77d0b55fc92aa24466e63866edf9452c5f036455e51579f71583"
+      },
+      {
+        "path": ".codex/results/d12-brokers-final/qpid-data.json",
+        "sha256": "5d14bfb0417ee98af8eb536e3ad134adf57b66dcb11d6594998176943ddc7254"
+      },
+      {
+        "path": ".codex/results/d12-brokers-final/qpid-sequence.json",
+        "sha256": "5a1e2346b2120b1565ca691b9fb2e430196ae554dd69b1210b721b1c5859b84d"
+      },
+      {
+        "path": ".codex/results/d12-brokers-final/qpid-value.json",
+        "sha256": "45350623034abaf8a0dc3e38e83936d6e40d0cd21b96fdcfbb4f0cb906ad2039"
+      }
+    ],
+    "brokers": {
+      "artemis": "2.44.0",
+      "classic": "6.1.8",
+      "qpid": "10.0.1"
+    }
+  },
+  "fuzz": {
+    "iterations": 100000,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "log": {
+      "path": ".codex/results/d12-fuzz/fuzz.log",
+      "sha256": "441ce7c31285895707ea8d2f021f154a90880cdd944f9e83c16557a00fe8ce0a"
+    },
+    "sources": {
+      "path": ".codex/results/d12-fuzz/sources.sha256",
+      "sha256": "23ca9679738a0b22bf6b3f168e892933409294ecd5f2dc291935ec66905e7dc2"
+    },
+    "fixtures": {
+      "path": ".codex/results/d12-fuzz/fixtures.sha256",
+      "sha256": "bc90e644cb5dd16bf82a9f8b61ebe776fb5595c53734bd17ddfb812ca36b097c"
+    }
+  },
+  "azure_cloud": "Deferred to the last optional pre-release item by explicit user decision; no cloud acceptance claimed",
+  "notes": [
+    "All types and sections tested with independent Proton C peer; raw forwarding compared byte for byte",
+    "Native C client -> broker -> PHP -> broker -> native C: 3 body forms on each mandatory local broker",
+    "Full-section fixtures additionally pass Transaction::send -> receiveAsync and sendAsync -> automatic receive through Artemis",
+    "Broker changes preserved as received: Artemis removes delivery-annotations; Qpid changes header",
+    "Typed decoder mutation PHPT: 1000 reproducible cases in every configuration",
+    "Snapshot memory: 32 retained versions of 256 KiB below 24 MiB live growth; after release below 2 MiB; 8 simultaneous async endpoints preserve payloads",
+    "Proton 0.37 has no public message-format getter; raw Transfer metadata needs Proton 0.40 and capturePeer",
+    "Known nonzero message-format is rejected without ACCEPTED",
+    "Windows PHP SDK generated header encoding normalized before strict UTF-8 compilation",
+    "Initial Windows fixture warnings fixed; no compiler warnings disabled for new code",
+    "Initial Valgrind successful-handshake timeouts increased only under instrumentation; negative timeout assertions unchanged",
+    "Valgrind PHPT 207 passed on the same compiled artifact after the instrumentation-only timeout adjustment; initial failed attempt and retry are both preserved",
+    "Windows PHP 7.4 HTTP fixture now delays the response body after headers, avoiding the wrapper-open timer boundary; full PHPT rerun passed",
+    "Full debug/ZTS/all-Windows-version/broker matrix remains in D13"
+  ]
+}

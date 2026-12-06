@@ -10,7 +10,7 @@ function withPeer(string $mode, callable $test): void
         stream_set_timeout($pipes[1], 5);
         $port = (int) fgets($pipes[1]);
         check($port > 0);
-        $test($port);
+        $test($port,$pipes[1]);
     } finally {
         proc_terminate($process);
         foreach ($pipes as $pipe) fclose($pipe);
