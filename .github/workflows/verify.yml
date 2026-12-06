@@ -11,7 +11,7 @@ jobs:
       matrix:
         version: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
     env:
-      ARTEMIS_VERIFY_IMAGE: php-artemis-d9:${{ matrix.version }}
+      ARTEMIS_VERIFY_IMAGE: php-artemis-d13:${{ matrix.version }}
       PHP_BRANCH: ${{ matrix.version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -23,17 +23,56 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exchange with four brokers
         run: |
-          docker compose -p d9 -f docker/compose.brokers.yaml up -d --wait artemis classic qpid rabbitmq
-          docker compose -p d9 -f docker/compose.brokers.yaml run --rm test
+          mkdir -p .codex/results/brokers
+          docker compose -p d13 -f docker/compose.brokers.yaml up -d --wait artemis classic qpid rabbitmq
+          docker compose -p d13 -f docker/compose.brokers.yaml run --rm -e ARTEMIS_HOST=artemis -e ARTEMIS_BROKER_MATRIX=1 -v "$PWD/.codex/results/brokers:/results" test sh /project/scripts/verify-workspace.sh
       - if: always()
         run: |
-          docker compose -p d9 -f docker/compose.brokers.yaml logs --no-color > brokers.log
-          docker compose -p d9 -f docker/compose.brokers.yaml down -v --remove-orphans
+          docker compose -p d13 -f docker/compose.brokers.yaml logs --no-color > brokers.log
+          docker compose -p d13 -f docker/compose.brokers.yaml down -v --remove-orphans
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: brokers-${{ matrix.version }}
-          path: brokers.log
+          path: |
+            brokers.log
+            .codex/results/brokers/
+          include-hidden-files: true
+  servicebus-emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+    env:
+      ARTEMIS_VERIFY_IMAGE: php-artemis-sb:${{ matrix.version }}
+      PHP_BRANCH: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build
+        shell: pwsh
+        run: |
+          $images = Get-Content -Raw docker/php-images.json | ConvertFrom-Json
+          docker build --target verify --build-arg "PHP_IMAGE=$($images.($env:PHP_BRANCH))" --build-arg PHP_DEBUG=no -t $env:ARTEMIS_VERIFY_IMAGE -f docker/Dockerfile .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Queue and topic subscription on the local emulator
+        run: |
+          mkdir -p .codex/results/emulator
+          docker compose -p sb -f docker/compose.servicebus.yaml up -d sql servicebus
+          docker compose -p sb -f docker/compose.servicebus.yaml run --rm -e RESULTS_DIR=/results -v "$PWD/.codex/results/emulator:/results" test
+      - if: always()
+        run: |
+          docker compose -p sb -f docker/compose.servicebus.yaml logs --no-color > emulator.log
+          docker compose -p sb -f docker/compose.servicebus.yaml down -v --remove-orphans
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: emulator-${{ matrix.version }}
+          path: |
+            emulator.log
+            .codex/results/emulator/
+          include-hidden-files: true
   php:
     runs-on: ubuntu-24.04
     timeout-minutes: 60

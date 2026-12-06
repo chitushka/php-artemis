@@ -13,6 +13,7 @@ foreach ($skips[1] as $file) {
     $allowed = ($name === '006_named_arguments.phpt' && PHP_VERSION_ID < 80000)
         || (in_array($name, ['108_gc.phpt', '119_gc_pending.phpt'], true) && PHP_VERSION_ID >= 80200)
         || (getenv('ARTEMIS_TEST_OFFLINE') === '1' && preg_match('/^1\d\d_/', $name));
+    if ($name === '122_broker_matrix.phpt' && !getenv('ARTEMIS_BROKER_MATRIX')) $allowed = true;
     if (!$allowed) { fwrite(STDERR, "Unexpected SKIP: $name\n"); exit(1); }
 }
 $expected = count(glob($argv[2] . '/*.phpt'));

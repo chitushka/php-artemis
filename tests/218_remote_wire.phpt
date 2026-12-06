@@ -20,6 +20,8 @@ if (version_compare(ARTEMIS_PROTON_VERSION, '0.40.0', '>=')) {
             check($open['fields']['hostname']['status'] === 'null');
             check($open['fields']['idle-time-out'] === ['status'=>'present','source'=>'wire','value'=>['type'=>'uint','value'=>'0']]);
             $properties = $open['fields']['properties']['value']; check($properties['type'] === 'map');
+            $typed=(new Artemis\Message())->setSection('amqp-value',$properties);
+            check(Artemis\Message::fromEncoded($typed->toEncoded())->getSection('amqp-value')['sections'][0]['value']===$properties);
             check($properties['value'][0][0] === ['type'=>'symbol','value'=>'maximum']);
             check($properties['value'][0][1] === ['type'=>'ulong','value'=>'18446744073709551615']);
             check($properties['value'][3][1]['type'] === 'array');

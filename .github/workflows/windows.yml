@@ -12,6 +12,10 @@ jobs:
       ARTEMIS_WS_PORT: ${{ vars.ARTEMIS_TEST_WS_PORT }}
       ARTEMIS_USER: ${{ secrets.ARTEMIS_TEST_USER }}
       ARTEMIS_PASSWORD: ${{ secrets.ARTEMIS_TEST_PASSWORD }}
+      ARTEMIS_BROKER_MATRIX: '1'
+      ARTEMIS_BROKER_HOST: ${{ vars.ARTEMIS_BROKER_HOST }}
+      ARTEMIS_BROKER_PORTS: ${{ vars.ARTEMIS_BROKER_PORTS }}
+      ARTEMIS_BROKER_FIXTURES: ${{ vars.ARTEMIS_BROKER_FIXTURES }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,6 +27,9 @@ jobs:
           PROTON_ROOT: ${{ vars.ARTEMIS_PROTON_ROOT }}
           DEPS_ROOT: ${{ vars.ARTEMIS_DEPS_ROOT }}
         run: |
+          foreach ($setting in @('ARTEMIS_BROKER_HOST','ARTEMIS_BROKER_PORTS','ARTEMIS_BROKER_FIXTURES')) {
+            if (![Environment]::GetEnvironmentVariable($setting)) { throw "Configure runner setting $setting for the mandatory four-broker matrix" }
+          }
           ./scripts/test-windows.ps1 -SdkRoot $env:SDK_ROOT -SourceRoot $env:SOURCE_ROOT -ProtonRoot $env:PROTON_ROOT -DepsRoot $env:DEPS_ROOT
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

@@ -1,0 +1,1258 @@
+{
+  "date": "2026-12-06",
+  "step": "Д13",
+  "status": "complete",
+  "source_sha256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+  "test_sha256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+  "stub_sha256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3",
+  "unique_phpt": 60,
+  "runs": [
+    {
+      "name": "linux-74-release",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "6faf11bcad3cfeccf8fe8dc031496dce29aa1ba0ea3ed6cf83789171f7d62f17",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 59,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Именованные аргументы и значения по умолчанию в метаданных PHP 8 [/tmp/artemis-verify.QIPLy1/tests/006_named_arguments.phpt] reason: Именованные аргументы требуют PHP 8"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-74-release/phpt.log",
+        "sha256": "fafa7b1c29b9d411c6362b3eec60315db0985c52caf7193a36ee161bd647d319"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-74-release/build.log",
+        "sha256": "1a09b3b7283dfda29243b652e52a38e86ea64d89656f10cb5bd840fc7ba6c7bb"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-74-debug",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "050465600aabb833049d73f1fbd8065b1a3ca5a890baec72f1211190beac2e87",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 59,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Именованные аргументы и значения по умолчанию в метаданных PHP 8 [/tmp/artemis-verify.FGvCTZ/tests/006_named_arguments.phpt] reason: Именованные аргументы требуют PHP 8"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-74-debug/phpt.log",
+        "sha256": "a5cd968c4efa5cdeeae87880832f180487ac5bc88ce5f9323f49130704e46332"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-74-debug/build.log",
+        "sha256": "991c752ba2356262928bba426d1b8765897f7bd768bb3843a82362dfc844881e"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-80-release",
+      "metadata": {
+        "PHP_VERSION": "8.0.30",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "4fcbaad9388e8fd0e9a142518b6d7e5d21934728196f2bb4cfe6469358f703e1",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 60,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [],
+      "log": {
+        "path": ".codex/results/d13/linux-80-release/phpt.log",
+        "sha256": "aacb39ff730cacdce4583cea10b7ba07bf48a6395a80ee418c75cf0ef69cc457"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-80-release/build.log",
+        "sha256": "b153144b00b5cc48af1584023ed3ca9db1a205d42e779764072f5a9e4e1e3bc5"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-80-debug",
+      "metadata": {
+        "PHP_VERSION": "8.0.30",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "ef66fc36e85ad5d27a5388f462a4bffb5aa5012523c85135ec9d3d866c729899",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 60,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [],
+      "log": {
+        "path": ".codex/results/d13/linux-80-debug/phpt.log",
+        "sha256": "818d441d3dbab8ae3ebf48b4af2708482037c3607b0f7aad35145a40867e1da8"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-80-debug/build.log",
+        "sha256": "71dd483637f242341b5b2783d7a924870c976c5b8b3cf295ce5a8f64950c052f"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-81-release",
+      "metadata": {
+        "PHP_VERSION": "8.1.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "fa7f95924783829510360e30ad15c7855c84704bd729b922ec3a537ef3de34f1",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 60,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [],
+      "log": {
+        "path": ".codex/results/d13/linux-81-release/phpt.log",
+        "sha256": "63ed95638aac741cce7ea44865738c467638c1e7f322af1ec85157d5667c2171"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-81-release/build.log",
+        "sha256": "046d51344e279887acd9c7f238f8d54eb7d3f7ac9962603e89b7cd03a909cbc2"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-81-debug",
+      "metadata": {
+        "PHP_VERSION": "8.1.34",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "87e9242fe9e78685b7c8314b9c4133b94856fddd3f736312978584362f1a4272",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 60,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [],
+      "log": {
+        "path": ".codex/results/d13/linux-81-debug/phpt.log",
+        "sha256": "e8f668d5e12c2d19f4bf31dd51006a9d34fdd59dd20c246cd34f801d8920783c"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-81-debug/build.log",
+        "sha256": "d55c1d6abe6564e66e5cea6fbe83cf91b0a96a42093453f7c11be3eec54524b1"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-82-release",
+      "metadata": {
+        "PHP_VERSION": "8.2.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "7e4574ce9c021d41d8fe600808d0dd5f7eaeae843e2eb466f308bad5b66994b4",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.ECpwaf/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.ECpwaf/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-82-release/phpt.log",
+        "sha256": "efba6eb04a8c3d37aa059f06c573e3750b4c8dc75269fff8813151c1fb770178"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-82-release/build.log",
+        "sha256": "086e7b2a6a0055889f83ab196cb7217dd8f72872ba5311cce7e203dd628fd599"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-82-debug",
+      "metadata": {
+        "PHP_VERSION": "8.2.34",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "3ad2b36e79ff27b20f452c7c50a7d99af55b5731d60ffb7fda8875dd69984616",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.GOedwR/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.GOedwR/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-82-debug/phpt.log",
+        "sha256": "2a523edea6bfe94acec3eb5e739b9491ec6433f50348bd8c9ea00821e3c1a36a"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-82-debug/build.log",
+        "sha256": "f6ee4a81082e9a75b9046519dbc9ae9f2a106ffbb5a6d599cb6958e83a11c876"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-83-release",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "6ba09f634a2b9abce9e788e7e11ac6e3a8b31499d1fd138777151ff62c0803e5",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.2DNMw8/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.2DNMw8/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-83-release/phpt.log",
+        "sha256": "3184172895f75339fdf14971c9df6defa78964812cba039a4f3ffbd0b44d2e91"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-83-release/build.log",
+        "sha256": "dd194f02109797a5728a33e427247e906a37c275bd1c9f2601e073db6f47bd4d"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-83-debug",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "9e6312407de39e2fb1079e912c2d3edbda3aced469dd2f88ce2389516e347944",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.mlq1C4/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.mlq1C4/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-83-debug/phpt.log",
+        "sha256": "119d658d0691f089579484cffd6875abdbaf7ddaa7759df48fa0f4be3226f0e1"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-83-debug/build.log",
+        "sha256": "ac69c82ef9a06df9abc05f626a22933c18a83059b407b12cffb0e7ebe02509a3"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-84-release",
+      "metadata": {
+        "PHP_VERSION": "8.4.26",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "71cddaf43762657de6a515f81b8d8c94ee9fc13dd775186c75e23b603dded213",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.65fLOP/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.65fLOP/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-84-release/phpt.log",
+        "sha256": "63d5a31aa68efc8f9f2e69a23db4ce4a456fe0542790625ef28f3eb1fdc53ea8"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-84-release/build.log",
+        "sha256": "6c94b02da82f2bdcea3d9372a4109269a031198b5836846ef10e3607e085e3e2"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-84-debug",
+      "metadata": {
+        "PHP_VERSION": "8.4.26",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "373bf9363e355faffead2a4425e80984342324f00501f2c9f721ccc92023acf3",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.DkCSLQ/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.DkCSLQ/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-84-debug/phpt.log",
+        "sha256": "e68c6ece1f80ba591218e6c41ea0f4208f9e3bc7c70ecdd3d30dfecb01802b36"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-84-debug/build.log",
+        "sha256": "a46121b94d13c3445f4d792b433d272bf74e9855252441820a539118e4ba0b19"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-85-release",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "8c74abe06a28eecb4fa675cc0ab4924bc86f865e351f6ce7bd3b706ff2e47515",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.tOpnPj/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.tOpnPj/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-85-release/phpt.log",
+        "sha256": "691be5c1c0133e62f012de9b9beb1b3b8ce324d966ae16b52ffca68e64623b46"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-85-release/build.log",
+        "sha256": "89f8956baf214f16ef15b5a2ee8922e0f7ef873e15539754850e4faf7d90f982"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-85-debug",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "4b892c95983ae2d85cca0d3395c9be74da9755b35cc0f4e857af50377947d7b3",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.qp5rLj/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.qp5rLj/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-85-debug/phpt.log",
+        "sha256": "967e0e78deaa93d6f83c28910a465237f4837644e69e16c494eccbdb6846faeb"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-85-debug/build.log",
+        "sha256": "317c2ffd062d83ea89871911a91a307c63e1e9e224dd014d5de263014cc113e4"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-74-zts",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "1",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "b4e44cb47e12cc5c7d29dac7353b586b5a9f07265de34935fd591ac3bdb90270",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 59,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Именованные аргументы и значения по умолчанию в метаданных PHP 8 [/tmp/artemis-verify.kGiB4O/tests/006_named_arguments.phpt] reason: Именованные аргументы требуют PHP 8"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-74-zts/phpt.log",
+        "sha256": "cdb299d2318a2d0fffbaa53d62d64620446a76e54e6b39ec8349c584d6df5512"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-74-zts/build.log",
+        "sha256": "18ab8650f0d9f0456644103d21736426ee674e20fc6bbe2657ee379790616762"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-85-zts",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "1",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "63a14cf7ec5ab9695a89c66578efa59040ae85474ef88656d8cb3a069c3e0747",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.WRiGR7/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.WRiGR7/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-85-zts/phpt.log",
+        "sha256": "2f795502809b3bf715cfcfd423d534c4fbf7f143eb5c6a4c6cef9dcf9fd3137a"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-85-zts/build.log",
+        "sha256": "92a28103f3ed96374950901c7967b02a78916b84e8280aba9a97468906f24965"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-83-asan",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "f23064bc0661562f951e28b11d8fe26b3dcb52d5b7bb690cba32daba3b0e2a45",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.24fi8n/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.24fi8n/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-83-asan/phpt.log",
+        "sha256": "50f7309809bc44038b497dc9cee95f55b42da4a7f8436ff7ba6f975556cc5371"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-83-asan/build.log",
+        "sha256": "168bae2fd71ccb906128969f32e5bfbe6d003bf03882c0769078763d52fe8171"
+      },
+      "broker_profiles": 7,
+      "instrumentation": {
+        "path": ".codex/results/d13/linux-83-asan/sanitizer-symbols.txt",
+        "sha256": "f874178612c97e8c6eda9a17a04fb0fd4b85aca7a23214b12f317b84e3e190e8"
+      }
+    },
+    {
+      "name": "linux-83-ubsan",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "deb5b61dd6d42e23253727449e98dac284fc15cf81297c2d745d2493e2971a18",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.AKBUwN/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.AKBUwN/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-83-ubsan/phpt.log",
+        "sha256": "004d458139deafc7aacd00c7d06002dfaa2f9d4223773afa768731a336eff6fa"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-83-ubsan/build.log",
+        "sha256": "d274eb95bb7084efe47c3337396c45d82af54fa75d555cf64805ba8168bc2948"
+      },
+      "broker_profiles": 7,
+      "instrumentation": {
+        "path": ".codex/results/d13/linux-83-ubsan/sanitizer-symbols.txt",
+        "sha256": "9184c2d359d6df67a3d60f492eb3b9dbeb47a46dd441ae4c62027f7a0cc024c5"
+      }
+    },
+    {
+      "name": "linux-85-proton40",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "81f48e75d998813228586d413a3ec00bcffbffcbf4d2f7d040310765472841af",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.w5Uyld/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.w5Uyld/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-85-proton40/phpt.log",
+        "sha256": "6a7140ef1c1a3041c6a740fc47c323dc5ed8deed5d1b0639f6d2bc65d60f4336"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-85-proton40/build.log",
+        "sha256": "4102e6ed4aefc1b701f609ec5fcfc8f8f03363372faacc7de23909cb612dd0ad"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-74-valgrind",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "ed83b2c4e2b7298b53be74658c6530e3f70a63c6ad0875785bd9c8a92fd2f208",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 59,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Именованные аргументы и значения по умолчанию в метаданных PHP 8 [/tmp/artemis-verify.pE4xpr/tests/006_named_arguments.phpt] reason: Именованные аргументы требуют PHP 8"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-74-valgrind/phpt.log",
+        "sha256": "0c756a63d068502b3a5f4699b7b41f491f31e183a9895773402a58f14d3b0929"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-74-valgrind/build.log",
+        "sha256": "650874224e7785690f8f6e027f18a7bb16861d8e5ff960c40661f8528c1fd6ba"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "linux-85-valgrind",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "1",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "7893328bf33226c6680226bf6f910050b9354b6ace2a5213262a2c516a349d9c",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [/tmp/artemis-verify.0GYRJe/tests/108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [/tmp/artemis-verify.0GYRJe/tests/119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/d13/linux-85-valgrind/phpt.log",
+        "sha256": "d3e535f2a623854446acbb992061a8450038673170dadba4789cdebb1085b149"
+      },
+      "build": {
+        "path": ".codex/results/d13/linux-85-valgrind/build.log",
+        "sha256": "67a80cdc973b43311e4508cbfbcd306a98cb234ddd410d7158f76f92f84397ae"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "windows-7.4.33-release",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "793b6cadbc67c941899a5a5c320b23879532ab7a2f17c351e81271166752995b",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 59,
+        "skipped": 1,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Именованные аргументы и значения по умолчанию в метаданных PHP 8 [D:\\workspace\\CLionProjects\\php-artemis\\.codex\\results\\windows\\20261206T121928-4224\\php-7.4.33-Release\\runtime\\tests\\006_named_arguments.phpt] reason: Именованные аргументы требуют PHP 8"
+      ],
+      "log": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-7.4.33-Release/phpt.log",
+        "sha256": "c50aad00271c3732c11f9912148aba306504d86a39e00b507c2b3f2301e93b9a"
+      },
+      "build": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-7.4.33-Release/build.log",
+        "sha256": "9cc70802f084b481770306dfbbe492923144eed2c801b8adb0cf1b2e4489eba9"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "windows-8.0.30-release",
+      "metadata": {
+        "PHP_VERSION": "8.0.30",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "ccd5a31e02f3f639b389f61e993385665a989f69b294a5858341a7d1cdd36396",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 60,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [],
+      "log": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.0.30-Release/phpt.log",
+        "sha256": "c0a6271545ff5054af8cfd82b21cef1fa16dee7d01b8740e7bc3665638361238"
+      },
+      "build": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.0.30-Release/build.log",
+        "sha256": "104bfef8653e9dd8bc38be820e59ece5ff1c9e23fa7f31647b0ffba37c73c559"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "windows-8.1.34-release",
+      "metadata": {
+        "PHP_VERSION": "8.1.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "bf0707731679976298d7e3383bf907063271e25e7620016670e577d25efc5e91",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 60,
+        "skipped": 0,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [],
+      "log": {
+        "path": ".codex/results/windows/20261206T121310-19880/php-8.1.34-Release/phpt.log",
+        "sha256": "918c4b6921851d99e07d663e407ba5ad650c83a3272e3df2958c77557090e00a"
+      },
+      "build": {
+        "path": ".codex/results/windows/20261206T121310-19880/php-8.1.34-Release/build.log",
+        "sha256": "ce1fa9231967fa6de7b19819d6d76a58cea2631637cd41c9f83df9d9f5f33727"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "windows-8.2.34-release",
+      "metadata": {
+        "PHP_VERSION": "8.2.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "fe96dc0ffbc8d65e459b8303265b720ca8544fc9d52a19ef15d57c93ceb4b39a",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [D:\\workspace\\CLionProjects\\php-artemis\\.codex\\results\\windows\\20261206T121928-4224\\php-8.2.34-Release\\runtime\\tests\\108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [D:\\workspace\\CLionProjects\\php-artemis\\.codex\\results\\windows\\20261206T121928-4224\\php-8.2.34-Release\\runtime\\tests\\119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.2.34-Release/phpt.log",
+        "sha256": "4e3bcf48f13980d87f0e35a7261d17478c89ae484793e66027f43a93540ca609"
+      },
+      "build": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.2.34-Release/build.log",
+        "sha256": "593067044dc9b95914cee055f79b3805ae1483a904d0cc09034240235104f1a3"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "windows-8.3.36-release",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "c5ee812af0a5f6465b4bd38cc00132c82ab6443467a92c83a426bfdbfa3dc162",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [D:\\workspace\\CLionProjects\\php-artemis\\.codex\\results\\windows\\20261206T121928-4224\\php-8.3.36-Release\\runtime\\tests\\108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [D:\\workspace\\CLionProjects\\php-artemis\\.codex\\results\\windows\\20261206T121928-4224\\php-8.3.36-Release\\runtime\\tests\\119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.3.36-Release/phpt.log",
+        "sha256": "bdb2a5e2b7ca946dfbd24fbd7ffb1b7f3affa63f5c187f8b0f023ab37138b908"
+      },
+      "build": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.3.36-Release/build.log",
+        "sha256": "5e6e1d028658b12dc134759e029a3adf983d50e5fe137d4102c709b1788a76ba"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "windows-8.4.26-release",
+      "metadata": {
+        "PHP_VERSION": "8.4.26",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "01a8f82a85ab6ac30a121993cc66746c1b1a4cd774283569f1102d58036f4bcd",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [D:\\workspace\\CLionProjects\\php-artemis\\.codex\\results\\windows\\20261206T121928-4224\\php-8.4.26-Release\\runtime\\tests\\108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [D:\\workspace\\CLionProjects\\php-artemis\\.codex\\results\\windows\\20261206T121928-4224\\php-8.4.26-Release\\runtime\\tests\\119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.4.26-Release/phpt.log",
+        "sha256": "bc7ab9553a0d1f12ccb974ef20806b911b4b2bf59f42d9c49cdc1921198bda04"
+      },
+      "build": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.4.26-Release/build.log",
+        "sha256": "462fd805f57e7df80e2ac26830cecc0d9c0df07039fab8a4c654f7673b94bd3b"
+      },
+      "broker_profiles": 7
+    },
+    {
+      "name": "windows-8.5.12-release",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.40.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "70034dc3fe7268b535b15559a481978dc713482c53b36e2125787d1a283c8ac9",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "phpt": {
+        "passed": 58,
+        "skipped": 2,
+        "failed": 0,
+        "warned": 0
+      },
+      "skip_reasons": [
+        "SKIP Сборщик циклов видит внутренние ссылки на родителей [D:\\workspace\\CLionProjects\\php-artemis\\.codex\\results\\windows\\20261206T121928-4224\\php-8.5.12-Release\\runtime\\tests\\108_gc.phpt] reason: Динамические свойства запрещены в PHP 8.2+",
+        "SKIP Сборщик циклов безопасно уничтожает незавершённые Operation, Transaction и Delivery [D:\\workspace\\CLionProjects\\php-artemis\\.codex\\results\\windows\\20261206T121928-4224\\php-8.5.12-Release\\runtime\\tests\\119_gc_pending.phpt] reason: Динамические свойства запрещены"
+      ],
+      "log": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.5.12-Release/phpt.log",
+        "sha256": "9af3cd391d9ff6e59e2a3ab217da25cd3e1ed7468329954360a6ac93f5c8a310"
+      },
+      "build": {
+        "path": ".codex/results/windows/20261206T121928-4224/php-8.5.12-Release/build.log",
+        "sha256": "6707b395c49173abe312e20e1b0b5f0f11a9010f2c7e366a4f9d19890ac022e2"
+      },
+      "broker_profiles": 7
+    }
+  ],
+  "brokers": {
+    "artemis": {
+      "version": "2.44.0",
+      "image": "apache/activemq-artemis:2.44.0-alpine@sha256:1bce124d2324faeb1253e2db4bb68d64decf46412ecfd8d9ef46c08b1b4af5b4",
+      "image_id": "sha256:1bce124d2324faeb1253e2db4bb68d64decf46412ecfd8d9ef46c08b1b4af5b4"
+    },
+    "classic": {
+      "version": "6.1.8",
+      "image": "apache/activemq-classic:6.1.8@sha256:015faf259d726f296be16ab9d6e0a97bc195dc321f1d68c931dfdff03e600d72",
+      "image_id": "sha256:015faf259d726f296be16ab9d6e0a97bc195dc321f1d68c931dfdff03e600d72"
+    },
+    "qpid": {
+      "version": "10.0.1",
+      "image": "apache/qpid-broker-j:10.0.1@sha256:c83474d08eb929b6bfb3927685fb8a556fc8888f893362bc285558a457262bbb",
+      "image_id": "sha256:c83474d08eb929b6bfb3927685fb8a556fc8888f893362bc285558a457262bbb"
+    },
+    "rabbitmq": {
+      "version": "4.3",
+      "image": "rabbitmq:4.3-alpine@sha256:b1f997f74103d08fc1f20a13890dc44fe6cfa51d528cf521b480ada988d3ffa5",
+      "image_id": "sha256:b1f997f74103d08fc1f20a13890dc44fe6cfa51d528cf521b480ada988d3ffa5"
+    },
+    "servicebus": {
+      "version": "1.1.2",
+      "image": "mcr.microsoft.com/azure-messaging/servicebus-emulator:1.1.2@sha256:353913ece3d9124cebd40f4b91d00dd197846b8cf86eae9a4790698709c64a1d",
+      "image_id": "sha256:353913ece3d9124cebd40f4b91d00dd197846b8cf86eae9a4790698709c64a1d"
+    },
+    "sql": {
+      "version": "2.0.0",
+      "image": "mcr.microsoft.com/azure-sql-edge:2.0.0@sha256:52605ea3251cbc4a7e03eccd458e775ae8a626a3afb4019bec66520a81e78170",
+      "image_id": "sha256:52605ea3251cbc4a7e03eccd458e775ae8a626a3afb4019bec66520a81e78170"
+    }
+  },
+  "integration": [
+    {
+      "name": "management-roles-catalogs",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "fc6f2ff908d14e1980dab71a84400344914be7b9e1ca3309d0617aff96588aee",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 3,
+      "log": {
+        "path": ".codex/results/d13/management-final/management.log",
+        "sha256": "a0d7f8726606504b7127dbfe01cef44367b25f52824409f03dfe9689d1cf67c7"
+      }
+    },
+    {
+      "name": "management-https",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "fc6f2ff908d14e1980dab71a84400344914be7b9e1ca3309d0617aff96588aee",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 4,
+      "log": {
+        "path": ".codex/results/d13/https/https.log",
+        "sha256": "453fa65590171b674c5aedb563dd8d081b954f5823a1d8c5f04d248fd7c62e33"
+      }
+    },
+    {
+      "name": "management-disabled-amqp-independent",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "fc6f2ff908d14e1980dab71a84400344914be7b9e1ca3309d0617aff96588aee",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 3,
+      "log": {
+        "path": ".codex/results/d13/disabled/disabled.log",
+        "sha256": "c77b359d74ad6b39b6ae6db1ba34aa795d0bc71eb37ae06616a3c3d9cfe33362"
+      }
+    },
+    {
+      "name": "independent-client-all-sections",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "c7a9ced04a6a4c707942d3fccab3070e9a6082fb01ae6fdfc6515c038e1495c8",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 11,
+      "log": {
+        "path": ".codex/results/d13/sections/sections.log",
+        "sha256": "e8f1da3b6d4172a6b6d2e47d7c11b8811fe1f58f782a666fe1d60cc0a3ea73a9"
+      },
+      "wire_captures": [
+        {
+          "path": ".codex/results/d13/sections/artemis-data.json",
+          "sha256": "0109e64c8cdbcd0adcd20e0985a2ba23e293f48cb11037a7d4e511baa9020ec6"
+        },
+        {
+          "path": ".codex/results/d13/sections/artemis-sequence.json",
+          "sha256": "4687d14b87055224dd065309a4bb4ea543140f243dd70232243fdcf21dd1be57"
+        },
+        {
+          "path": ".codex/results/d13/sections/artemis-value.json",
+          "sha256": "17b08384378244e668057dc1d5c9cda11b19e047a584c7b4a5d57254ba4c28c4"
+        },
+        {
+          "path": ".codex/results/d13/sections/classic-data.json",
+          "sha256": "0fb649c5571ddc60a754089a3b230fa973a60e8dc513add5ecc7b9731093fa28"
+        },
+        {
+          "path": ".codex/results/d13/sections/classic-sequence.json",
+          "sha256": "14614724174dccef213792fd73e323bf43760625cadabaef559eaecc4b280fed"
+        },
+        {
+          "path": ".codex/results/d13/sections/classic-value.json",
+          "sha256": "b4c5b0282d8d77d0b55fc92aa24466e63866edf9452c5f036455e51579f71583"
+        },
+        {
+          "path": ".codex/results/d13/sections/qpid-data.json",
+          "sha256": "061a621ac11102ace9bb9f7bfc03ef292b183c8f712bd6a0a0ce87625aeba929"
+        },
+        {
+          "path": ".codex/results/d13/sections/qpid-sequence.json",
+          "sha256": "c85a4961eb84be74975e8138067a596522df3f11c840a2b5f2f4619a6d0f183d"
+        },
+        {
+          "path": ".codex/results/d13/sections/qpid-value.json",
+          "sha256": "26ffbfdcd77393ff77b9c114b4cf9957ab13ad68e9e4461ffbdb7a27677aea8c"
+        }
+      ]
+    },
+    {
+      "name": "emulator-74",
+      "metadata": {
+        "PHP_VERSION": "7.4.33",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "52d6c3dcdd1a9b166a58b47eb1c4e51412300c477d957432904d8a6c9dea56b6",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 2,
+      "log": {
+        "path": ".codex/results/d13/emulator-74/brokers.log",
+        "sha256": "be8885aa084dbf42ca02243bd5fe6d0ec10c423b5614c91980db250cecbd2245"
+      }
+    },
+    {
+      "name": "emulator-80",
+      "metadata": {
+        "PHP_VERSION": "8.0.30",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "a43808f68a37febb5175e1ed947b005d6f42a2e33bf243a20377038c6618cba6",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 2,
+      "log": {
+        "path": ".codex/results/d13/emulator-80/brokers.log",
+        "sha256": "be8885aa084dbf42ca02243bd5fe6d0ec10c423b5614c91980db250cecbd2245"
+      }
+    },
+    {
+      "name": "emulator-81",
+      "metadata": {
+        "PHP_VERSION": "8.1.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "338eee2b15e76326b619229a6cf1831eff00def2ebf674a80442c45d621222e0",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 2,
+      "log": {
+        "path": ".codex/results/d13/emulator-81/brokers.log",
+        "sha256": "be8885aa084dbf42ca02243bd5fe6d0ec10c423b5614c91980db250cecbd2245"
+      }
+    },
+    {
+      "name": "emulator-82",
+      "metadata": {
+        "PHP_VERSION": "8.2.34",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "a4cba352f261c06b0fc9e62eccf4158b8f1a54e769b2f6224f2b7c8301573852",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 2,
+      "log": {
+        "path": ".codex/results/d13/emulator-82/brokers.log",
+        "sha256": "be8885aa084dbf42ca02243bd5fe6d0ec10c423b5614c91980db250cecbd2245"
+      }
+    },
+    {
+      "name": "emulator-83",
+      "metadata": {
+        "PHP_VERSION": "8.3.36",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "723230fbb65be07dc1ed92511ac4056350f77ea26f9ebe3856b17773c6b1a65f",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 2,
+      "log": {
+        "path": ".codex/results/d13/emulator-83/brokers.log",
+        "sha256": "be8885aa084dbf42ca02243bd5fe6d0ec10c423b5614c91980db250cecbd2245"
+      }
+    },
+    {
+      "name": "emulator-84",
+      "metadata": {
+        "PHP_VERSION": "8.4.26",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "def8195257a2eeb980c67d76976f1231ded90162d9324fb3c1817a0264948d53",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 2,
+      "log": {
+        "path": ".codex/results/d13/emulator-84/brokers.log",
+        "sha256": "be8885aa084dbf42ca02243bd5fe6d0ec10c423b5614c91980db250cecbd2245"
+      }
+    },
+    {
+      "name": "emulator-85",
+      "metadata": {
+        "PHP_VERSION": "8.5.12",
+        "PHP_DEBUG": "0",
+        "PHP_ZTS": "0",
+        "ARTEMIS_VERSION": "0.3.0",
+        "PROTON_VERSION": "0.37.0",
+        "SOURCE_SHA256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+        "ARTIFACT_SHA256": "89c61bfbb218f6aa0cf71b72089dfa815ff37a61ef7f420a017804765dbce384",
+        "TEST_SHA256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+        "STUB_SHA256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3"
+      },
+      "passed": 2,
+      "log": {
+        "path": ".codex/results/d13/emulator-85/brokers.log",
+        "sha256": "be8885aa084dbf42ca02243bd5fe6d0ec10c423b5614c91980db250cecbd2245"
+      }
+    },
+    {
+      "name": "real-tls-mtls-wss",
+      "passed": 12,
+      "log": {
+        "path": ".codex/results/tls/20261206T125552-11520/roundtrip.log",
+        "sha256": "1434fcca2819e59aa9bdae3a7eeeba912c786866b3fbd3411cb245938efa24eb"
+      }
+    }
+  ],
+  "totals": {
+    "passed": 1641,
+    "skipped": 39,
+    "failed": 0,
+    "warned": 0
+  },
+  "broker_profile_runs": 196,
+  "fuzz": {
+    "iterations": 100000,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "log": {
+      "path": ".codex/results/d13/fuzz-fixed/fuzz.log",
+      "sha256": "441ce7c31285895707ea8d2f021f154a90880cdd944f9e83c16557a00fe8ce0a"
+    },
+    "manifest": {
+      "path": ".codex/results/d13/fuzz-fixed/sources.sha256",
+      "sha256": "8584105f698655e48bdad25912ac382f0c2d4ad2ca042b9fb25cee00a9b9dae9"
+    }
+  },
+  "quality": {
+    "actionlint": {
+      "path": ".codex/results/d13/quality/actionlint.log",
+      "sha256": "4ec35ed2bd9e404d7174892036ecbe7876a56f83d98211e872693ad40269da7d"
+    },
+    "workflows": [
+      {
+        "path": ".github/workflows/verify.yml",
+        "sha256": "033e57a3a954a3202774ebf7834776afa3bd57af3f1ba47c5f11ba3b330855a7"
+      },
+      {
+        "path": ".github/workflows/windows.yml",
+        "sha256": "f37dd73783bebc8b71e7b7daac3bc6ca4b2eec65dfa8fc3deac29d918a65fd1e"
+      }
+    ]
+  },
+  "azure_cloud": "Deferred to the last optional pre-release item by explicit user decision; local emulator results do not imply cloud acceptance",
+  "notes": [
+    "Final configurations have full clean PHPT runs, without merging selective retries",
+    "Read timeout checks inspect stream metadata for both zero and negative read results before classifying a transport failure",
+    "Remote AMQP values are round-tripped through the message typed model in PHPT 218",
+    "RabbitMQ tmpfs ownership matches the pinned Alpine image UID/GID; Qpid test ACL explicitly grants anonymous AMQP and denies management",
+    "SQL/emulator, management catalog and full PHP matrices are run as separate phases on the 8 GiB host",
+    "ASan/UBSan use USE_ZEND_ALLOC=0 and ZEND_DONT_UNLOAD_MODULES=1; LeakSanitizer remains enabled",
+    "An initial sanitizer run omitted the established module-retention setting and reported a 40-byte TLS allocation after DSO unload; the final full run retains DSOs and has no diagnostic",
+    "Known limits for raw message-format, legacy getters, management provider scope and Azure are retained in the documentation"
+  ]
+}

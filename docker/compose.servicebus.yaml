@@ -1,5 +1,6 @@
 services:
   sql:
+    cpus: 2
     image: mcr.microsoft.com/azure-sql-edge:2.0.0@sha256:52605ea3251cbc4a7e03eccd458e775ae8a626a3afb4019bec66520a81e78170
     environment:
       ACCEPT_EULA: "Y"
@@ -8,6 +9,7 @@ services:
       MSSQL_MEMORY_LIMIT_MB: "512"
     mem_limit: 1536m
   servicebus:
+    cpus: 2
     image: mcr.microsoft.com/azure-messaging/servicebus-emulator:1.1.2@sha256:353913ece3d9124cebd40f4b91d00dd197846b8cf86eae9a4790698709c64a1d
     environment:
       ACCEPT_EULA: "Y"

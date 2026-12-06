@@ -1,5 +1,7 @@
 <?php
 require __DIR__ . '/../bootstrap.inc';
+$ports=[];foreach(explode(',',getenv('ARTEMIS_BROKER_PORTS')?:'') as $entry){$pair=explode('=',$entry,2);if(count($pair)===2)$ports[$pair[0]]=(int)$pair[1];}
+$fixtures=getenv('ARTEMIS_BROKER_FIXTURES')?:'/fixtures';
 if (getenv('ARTEMIS_SERVICEBUS_EMULATOR') === '1') {
     $deadline = microtime(true) + 240;
     $context = stream_context_create(['http' => ['timeout' => 2, 'ignore_errors' => true]]);
@@ -28,12 +30,12 @@ foreach ($profiles as $profile) {
     list($host, $port, $address, $hostname, $user, $password) = $profile;
     $values = ['routingType' => 'neutral', 'amqpHostname' => $hostname, 'prefetch' => 1, 'capturePeer' => true,
         'saslMechanism' => $user === '' ? 'ANONYMOUS' : 'PLAIN'];
-    if ($port === 5671) $values += ['tls' => true, 'caFile' => '/fixtures/ca.crt', 'peerName' => 'localhost'];
+    if ($port === 5671) $values += ['tls' => true, 'caFile' => $fixtures.'/ca.crt', 'peerName' => 'localhost'];
     elseif ($user !== '') $values['allowInsecureAuth'] = true;
-    if (($profile[7] ?? '') === 'EXTERNAL') $values = array_merge($values, ['saslMechanism' => 'EXTERNAL', 'certFile' => '/fixtures/client.crt', 'keyFile' => '/fixtures/client.key']);
+    if (($profile[7] ?? '') === 'EXTERNAL') $values = array_merge($values, ['saslMechanism' => 'EXTERNAL', 'certFile' => $fixtures.'/client.crt', 'keyFile' => $fixtures.'/client.key']);
     for ($attempt = 0; ; ++$attempt) {
-        $c = new Artemis\Connection(5000, new Artemis\ConnectionOptions($values));
-        try { $c->open($host, $port, $user, $password); break; }
+        $c = new Artemis\Connection(getenv('VALGRIND')==='1'?15000:5000, new Artemis\ConnectionOptions($values));
+        try { $c->open(getenv('ARTEMIS_BROKER_HOST')?:$host, $ports[$host.'.'.$port]??$port, $user, $password); break; }
         catch (Artemis\Exception $e) { if ($attempt >= (getenv('ARTEMIS_SERVICEBUS_EMULATOR') === '1' ? 239 : 29)) throw $e; usleep(500000); }
     }
     $s = $c->createSession();

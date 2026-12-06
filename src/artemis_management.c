@@ -184,15 +184,16 @@ static void art_m_http(art_management_call *c, const char *url, zend_string *bod
         timeout.tv_usec = (long) ((c->timeout - (zend_long) elapsed) % 1000) * 1000;
         php_stream_set_option(stream, PHP_STREAM_OPTION_READ_TIMEOUT, 0, &timeout);
         count = php_stream_read(stream, buffer, sizeof(buffer));
-        if (EG(exception) || count < 0) { failure = "transport_error"; break; }
-        if (count == 0) {
+        /* PHP может вернуть -1 при таймауте; metadata проверяется до общей ошибки чтения. */
+        if (count <= 0) {
             zval meta, *timed;
             array_init(&meta); (void) php_stream_populate_meta_data(stream, &meta);
             timed = zend_hash_str_find(Z_ARRVAL(meta), "timed_out", sizeof("timed_out") - 1);
             if (timed && zend_is_true(timed)) failure = "timeout";
-            else if (!php_stream_eof(stream)) failure = "transport_error";
+            else if (EG(exception) || count < 0 || !php_stream_eof(stream)) failure = "transport_error";
             zval_ptr_dtor(&meta); break;
         }
+        if (EG(exception)) { failure = "transport_error"; break; }
         if ((size_t) count > c->remaining_bytes - (bytes.s ? ZSTR_LEN(bytes.s) : 0)) { failure = "limit_exceeded"; break; }
         smart_str_appendl(&bytes, buffer, (size_t) count);
     }
