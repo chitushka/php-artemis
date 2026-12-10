@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-10",
+  "status": "complete_with_explicit_exclusion",
+  "completed_steps": "Д1–Д13",
+  "open_items_in_agreed_scope": [],
+  "decision": {
+    "authority": "explicit_user_instruction",
+    "text": "Отказаться от облачной проверки и зафиксировать ограничение выпуска",
+    "azure_cloud_acceptance": "excluded_from_this_release",
+    "azure_cloud_compatibility_claimed": false,
+    "full_original_cloud_requirements_accepted": false,
+    "requirement_exceptions": ["AGENTS.md 1.5 (Azure)", "AGENTS.md 1.6", "AGENTS.md 6.1 (Azure cloud)"]
+  },
+  "excluded_cloud_scenarios": [
+    "TCP/TLS 5671 and WSS 443, TLS hostname and WebSocket Upgrade",
+    "Queue and topic/subscription Peek-Lock, accept, release and redelivery",
+    "Lock expiration and connection loss during settlement",
+    "SASL PLAIN over TLS and SAS/Entra ID through CBS with token renewal",
+    "Send/Listen roles, expired token, invalid audience, reconnect and authorization isolation",
+    "Real ARM/RBAC, Azure Monitor and tier-specific settings/metrics",
+    "Independent Azure SDK interoperability, typed properties and message sections",
+    "Server annotations, sequence number, enqueue time and delivery lock metadata"
+  ],
+  "excluded_scenarios_counted_as_pass_or_skip": false,
+  "local_azure_evidence_scope": {
+    "emulator": "TCP/PLAIN queue and topic/subscription with release/redelivery/accept",
+    "cbs": "Controlled TLS peer: SAS/JWT putToken, renewal, rejection, correlation and pool isolation",
+    "management": "Controlled HTTP peer: ARM/Monitor REST contract, pagination and authorization failures",
+    "implies_cloud_acceptance": false
+  },
+  "historical_acceptance": {
+    "report": "tests/results/d13.json",
+    "date": "2026-12-06",
+    "source_sha256": "8432d74b282a78b2672e317f7fcb91c6e5b792011cf02e6371b21f4f830e7f1c",
+    "test_sha256": "9fbd0511f9ad402cd15d776602fdaf30fbc3dcf5e367829a3f08e461fc42100e",
+    "stub_sha256": "b27ce755e3220cd6958b28ce0f9ced191e53d67a2182beb899856b0cbaec5ec3",
+    "configurations": 28,
+    "unique_phpt": 60,
+    "passed": 1641,
+    "expected_skipped": 39,
+    "failed": 0,
+    "warned": 0,
+    "integration_passed": 47,
+    "broker_profile_runs": 196,
+    "fuzz_iterations": 100000,
+    "artifact_revalidation_date": "2026-12-10",
+    "artifact_revalidation_command": "python scripts/collect-d13.py",
+    "new_runtime_test_run": false
+  },
+  "future_cloud_compatibility_claim_requires": "A separate real Azure run of all excluded cloud scenarios"
+}

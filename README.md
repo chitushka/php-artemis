@@ -69,6 +69,13 @@ docker compose -p artemis-d9-brokers -f docker/compose.brokers.yaml down -v
 
 ### Azure Service Bus
 
+**Облачная совместимость Microsoft Azure Service Bus не подтверждена и не
+заявляется для этого выпуска.** 10 декабря 2026 года пользователь явно отказался
+от облачной приёмки; финальный пункт плана закрыт этим решением. Это исключение
+из облачных критериев приёмки, а не результат успешного облачного прогона.
+Границы и машинная запись решения: [ACCEPTANCE.md](ACCEPTANCE.md).
+Следующие настройки описывают реализованный API для будущей проверки облака.
+
 Для облака нужны существующая Azure subscription и права на создание ресурсов/RBAC.
 Endpoint: `<namespace>.servicebus.windows.net`, порт TLS 5671; для WSS — порт 443 и
 `webSocketPath='/$servicebus/websocket'`. peerName и amqpHostname должны соответствовать
@@ -96,15 +103,17 @@ $c->putToken('sb://example.servicebus.windows.net/orders', $sasToken,
 применяются к использованию этих образов. Команды запуска аналогичны предыдущим:
 `up -d sql servicebus`, затем `run --rm test` и `down -v` с этим compose-файлом.
 Эмулятор проверяется отдельно от облака: он не поддерживает WSS и Entra ID.
-Фактические результаты приведены в [TESTING.md](TESTING.md). Облачная приёмка по решению
-пользователя перенесена в последний предрелизный пункт и не блокирует Д9–Д13.
+Фактические результаты приведены в [TESTING.md](TESTING.md). Эмулятор, управляемый
+CBS-партнёр и REST-контракт не подтверждают облачные TLS/WSS, SAS/Entra ID,
+ARM/RBAC, истечение Peek-Lock и обмен с независимым Azure SDK.
 
 ## Сборка
 
 Каталоги ресурсов, конфигурация и счётчики читаются отдельным
 `Artemis\Management`: Artemis/Classic через Jolokia, Qpid через HTTP API,
 Azure через ARM/Monitor. API, типы JSON, статусы, пагинация и ограничения:
-[MANAGEMENT.md](MANAGEMENT.md). Облачная проверка Azure остаётся отложенной.
+[MANAGEMENT.md](MANAGEMENT.md). Облачная проверка Azure исключена из этого выпуска
+по явному решению пользователя от 10 декабря 2026 года.
 
 Данные удалённой стороны читаются через `getRemoteInfo()` у Connection, Session,
 Sender и Receiver. Полный каталог полей, типизированные карты/arrays, статусы
